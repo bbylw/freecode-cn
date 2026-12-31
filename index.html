@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0d12" />
+    <title>freecode 中文站 · 把想法说出来，代码就跑起来</title>
+    <meta
+      name="description"
+      content="freecode 是一款免费的 AI 编程智能体：不用 API Key、不用信用卡，在浏览器或桌面端描述你想做的应用，实时预览、一键发布。"
+    />
+    <meta property="og:title" content="freecode 中文站 · 把想法说出来，代码就跑起来" />
+    <meta
+      property="og:description"
+      content="免费 AI 编程智能体，浏览器与桌面双端可用，支持实时预览、一键发布与自定义域名。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://freecode.ndjp.net/" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0d12'/%3E%3Cpath d='M26 18 12 32l14 14M38 18l14 14-14 14' fill='none' stroke='%23ffb454' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="nav" id="top">
+      <a class="brand" href="#top" aria-label="freecode 中文站首页">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-name">freecode</span>
+        <span class="brand-tag">中文站</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#features">能力</a>
+        <a href="#flow">流程</a>
+        <a href="#models">模型与额度</a>
+        <a href="#desktop">桌面版</a>
+        <a href="#faq">问答</a>
+      </nav>
+      <a class="btn btn-small btn-primary" href="https://freecode.sh/" target="_blank" rel="noopener">免费开始</a>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero">
+        <div class="hero-glow hero-glow-a" aria-hidden="true"></div>
+        <div class="hero-glow hero-glow-b" aria-hidden="true"></div>
+
+        <div class="hero-copy reveal">
+          <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>AI 编程智能体 · 免费使用</p>
+          <h1>
+            把想法说出口，<br />
+            <em>代码就跑起来。</em>
+          </h1>
+          <p class="lede">
+            freecode 是一位不需要 API Key、不需要信用卡的编程搭子。用日常语言描述你想做的应用，
+            它来写代码、跑预览、改细节，最后帮你发布到网上。
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-large" href="https://freecode.sh/" target="_blank" rel="noopener">
+              在浏览器里免费开始
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn btn-ghost btn-large" href="https://freecode.sh/download" target="_blank" rel="noopener">下载桌面版</a>
+          </div>
+          <ul class="hero-facts" aria-label="产品要点">
+            <li><strong>¥0</strong><span>基础使用免费</span></li>
+            <li><strong>无需 Key</strong><span>开箱即用</span></li>
+            <li><strong>双端</strong><span>浏览器 + 桌面</span></li>
+          </ul>
+        </div>
+
+        <div class="hero-stage reveal" aria-label="freecode 工作台演示">
+          <div class="stage-window">
+            <div class="stage-bar">
+              <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+              <span class="stage-title">freecode 工作台</span>
+            </div>
+
+            <div class="stage-prompt">
+              <span class="prompt-label">你想做什么？</span>
+              <p class="typed"><span id="typed-text"></span><span class="caret" aria-hidden="true"></span></p>
+              <div class="prompt-meta">
+                <span class="chip chip-model" id="model-chip">DeepSeek · 默认模型</span>
+                <span class="chip chip-ghost">Start building</span>
+              </div>
+            </div>
+
+            <div class="stage-preview">
+              <div class="preview-head">
+                <span>预览</span>
+                <span class="preview-live"><i aria-hidden="true"></i>运行中</span>
+              </div>
+              <div class="preview-app">
+                <h3>行李打包清单</h3>
+                <p class="preview-sub">点一下勾选，刷新也会记得。</p>
+                <ul class="packing" id="packing-list">
+                  <li><label><input type="checkbox" checked /><span>护照和身份证</span></label></li>
+                  <li><label><input type="checkbox" /><span>充电器</span></label></li>
+                  <li><label><input type="checkbox" /><span>换洗衣物</span></label></li>
+                  <li><label><input type="checkbox" checked /><span>耳机</span></label></li>
+                </ul>
+                <form class="packing-add" id="packing-form">
+                  <input id="packing-input" type="text" placeholder="再加一件…" maxlength="24" autocomplete="off" />
+                  <button type="submit">添加</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="float-card float-sponsor" aria-hidden="true">
+            <span class="float-label">赞助卡片</span>
+            <strong>清晰标注，不写进你的代码</strong>
+          </div>
+          <div class="float-card float-publish" aria-hidden="true">
+            <span class="float-label">已发布</span>
+            <strong>your-app.freecode.page</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Marquee -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>描述即构建</span><span>·</span><span>实时预览</span><span>·</span><span>一键发布</span><span>·</span><span>自定义域名</span><span>·</span><span>多模型切换</span><span>·</span><span>模板起步</span><span>·</span><span>导入 GitHub</span><span>·</span>
+          <span>描述即构建</span><span>·</span><span>实时预览</span><span>·</span><span>一键发布</span><span>·</span><span>自定义域名</span><span>·</span><span>多模型切换</span><span>·</span><span>模板起步</span><span>·</span><span>导入 GitHub</span><span>·</span>
+        </div>
+      </div>
+
+      <!-- Features -->
+      <section class="section" id="features">
+        <div class="section-head reveal">
+          <p class="kicker">能力</p>
+          <h2>从一句描述，到一个能分享的网站</h2>
+          <p class="section-sub">该有的工具都收在一块儿，你只管说想做什么。</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature feature-wide reveal">
+            <div class="feature-icon icon-amber" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 6h16M4 12h10M4 18h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <h3>说人话就能写代码</h3>
+            <p>不必先学会语法。把需求讲清楚，比如“做一个记账小工具，能按月看支出”，freecode 会读懂上下文，动手写文件、装依赖、修报错。</p>
+            <div class="feature-demo chat-demo" aria-hidden="true">
+              <span class="bubble bubble-user">帮我做个记账小工具，能按月看支出</span>
+              <span class="bubble bubble-ai">好的，我来搭一个页面，先在预览里试试看…</span>
+            </div>
+          </article>
+
+          <article class="feature reveal">
+            <div class="feature-icon icon-mint" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24"><path d="M30 10 14 14l16 4-16 4" fill="none" stroke="currentColor" stroke-width="0"/><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20h8M12 16v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <h3>边做边看，实时预览</h3>
+            <p>每个任务完成后，应用直接跑在预览里。手机和电脑都能看，点一点、改一句，马上看到变化。</p>
+          </article>
+
+          <article class="feature reveal">
+            <div class="feature-icon icon-coral" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>一键发布，自带链接</h3>
+            <p>满意了就发布，得到一个 <code>.freecode.page</code> 地址。之后每次改动，挑个合适的时机点“发布更改”就行。</p>
+          </article>
+
+          <article class="feature reveal">
+            <div class="feature-icon icon-amber" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1m0-14.2-2.1 2.1m-10 10-2.1 2.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <h3>模型随聊随换</h3>
+            <p>在输入框旁挑选模型，或输入 <code>/model</code>。每个对话独立记录自己的选择，还能连上你已有的编程套餐。</p>
+          </article>
+
+          <article class="feature feature-wide reveal">
+            <div class="feature-icon icon-mint" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <h3>已有代码？直接导入</h3>
+            <p>手头有 GitHub 仓库，可以在工作台里选“从 GitHub 导入”；也可以从模板库挑一个能跑的起点，改起来更快。</p>
+            <div class="feature-tags" aria-hidden="true">
+              <span>GitHub 导入</span><span>模板库</span><span>新建项目</span><span>项目列表</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Flow -->
+      <section class="section section-flow" id="flow">
+        <div class="section-head reveal">
+          <p class="kicker">流程</p>
+          <h2>四步，从想法到上线</h2>
+          <p class="section-sub">第一次打开就能上手，前几次提问甚至可以不用注册。</p>
+        </div>
+        <ol class="flow">
+          <li class="flow-step reveal">
+            <span class="flow-num">01</span>
+            <div>
+              <h3>描述一个小应用</h3>
+              <p>打开工作台，在“你想做什么？”下面写下需求。建议先从一件小事开始，比如打包清单、纪念日提醒、小投票。</p>
+            </div>
+          </li>
+          <li class="flow-step reveal">
+            <span class="flow-num">02</span>
+            <div>
+              <h3>在预览里试运行</h3>
+              <p>任务结束后应用会自动跑起来。宽屏上预览就在对话旁边；手机上点右上角打开工作区面板即可查看。</p>
+            </div>
+          </li>
+          <li class="flow-step reveal">
+            <span class="flow-num">03</span>
+            <div>
+              <h3>提一句修改</h3>
+              <p>哪里不顺眼就直接说。改完记得刷新预览确认效果，满意了再继续。</p>
+            </div>
+          </li>
+          <li class="flow-step reveal">
+            <span class="flow-num">04</span>
+            <div>
+              <h3>发布并分享</h3>
+              <p>打开 <code>+ → 项目</code>，在站点面板点“发布站点”。得到公开链接后，还能绑定自己的域名。</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Models & limits -->
+      <section class="section section-models" id="models">
+        <div class="section-head reveal">
+          <p class="kicker">模型与额度</p>
+          <h2>好模型，不掏腰包也能用</h2>
+          <p class="section-sub">免费额度由赞助支持；额度怎么算、什么时候重置，这里一次讲明白。</p>
+        </div>
+
+        <div class="models-layout">
+          <div class="panel model-panel reveal">
+            <div class="panel-head">
+              <span class="mini-label">选择模型</span>
+              <span class="mini-hint">/model</span>
+            </div>
+            <ul class="model-list" id="model-list" role="listbox" aria-label="演示：切换模型">
+              <li role="option" aria-selected="true" tabindex="0" data-name="DeepSeek">
+                <span class="model-logo logo-blue" aria-hidden="true">D</span>
+                <span class="model-info"><strong>DeepSeek</strong><small>共享每日额度 · 标准模型</small></span>
+                <span class="model-check" aria-hidden="true">✓</span>
+              </li>
+              <li role="option" aria-selected="false" tabindex="0" data-name="Muse Ember">
+                <span class="model-logo logo-amber" aria-hidden="true">M</span>
+                <span class="model-info"><strong>Muse Ember</strong><small>限时推广额度</small></span>
+                <span class="model-check" aria-hidden="true">✓</span>
+              </li>
+              <li role="option" aria-selected="false" tabindex="0" data-name="更多模型">
+                <span class="model-logo logo-mint" aria-hidden="true">+</span>
+                <span class="model-info"><strong>更多模型</strong><small>阵容持续更新</small></span>
+                <span class="model-check" aria-hidden="true">✓</span>
+              </li>
+            </ul>
+            <div class="allowance">
+              <div class="allowance-row">
+                <span>每日额度剩余</span>
+                <strong id="allowance-pct">72%</strong>
+              </div>
+              <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72" aria-label="每日额度剩余">
+                <span id="allowance-bar" style="width: 72%"></span>
+              </div>
+              <p class="allowance-note" id="allowance-note">首次向每日模型提问后开始计时，24 小时后重置。</p>
+            </div>
+          </div>
+
+          <div class="models-copy reveal">
+            <div class="model-point">
+              <h3>每日额度 + 推广额度</h3>
+              <p>标准模型共用一份每日余额；限时推广的模型有自己的计量条和重置时间。想查剩余量，在输入框输入 <code>/usage</code> 就能看到。</p>
+            </div>
+            <div class="model-point">
+              <h3>云端项目时间</h3>
+              <p>每个账户每天有 8 小时云端项目运行时长，按 UTC 零点重置，没用到的时间会退回。</p>
+            </div>
+            <div class="model-point">
+              <h3>自带套餐也能接</h3>
+              <p>在 Mac 上使用 freecode Desktop，本地对话可以走你已有的 Claude Code、Codex 或 Antigravity 套餐，额度按对应服务商计算。</p>
+            </div>
+            <div class="provider-row" aria-label="可连接的套餐">
+              <span class="provider">Claude Code</span>
+              <span class="provider">Codex</span>
+              <span class="provider">Antigravity</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="free-cards">
+          <article class="free-card reveal">
+            <span class="free-card-tag">透明</span>
+            <h3>赞助卡片是什么？</h3>
+            <p>界面里偶尔出现的赞助内容，用来分担免费额度的成本。它们都有明确标识，也绝不会写进你的项目文件。</p>
+          </article>
+          <article class="free-card reveal">
+            <span class="free-card-tag">重置</span>
+            <h3>额度不够用怎么办？</h3>
+            <p>在账户的“奖励”里查看可用的使用重置；每日重置不会顺带刷新推广额度，开始新对话前可以先看一眼余额。</p>
+          </article>
+          <article class="free-card reveal">
+            <span class="free-card-tag">存储</span>
+            <h3>项目放哪里？</h3>
+            <p>云端项目托管在 freecode 的工作区里，随时 reopen；放在电脑上的文件夹，则交给桌面版来打开和编辑。</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Desktop -->
+      <section class="section section-desktop" id="desktop">
+        <div class="desktop-wrap">
+          <div class="desktop-copy reveal">
+            <p class="kicker">桌面版</p>
+            <h2>想改电脑上的项目？用 freecode Desktop</h2>
+            <p class="section-sub">
+              打开本地文件夹，让编程智能体在你熟悉的编辑器旁边干活。云端对话和本地对话共用同一份每日额度。
+            </p>
+            <ul class="desktop-list">
+              <li><span aria-hidden="true">✦</span>可打开本地文件夹，也能继续云端项目</li>
+              <li><span aria-hidden="true">✦</span>权限由你说了算：可完全放行，也可每次询问</li>
+              <li><span aria-hidden="true">✦</span>Mac 和 Windows 后台更新，重启后生效</li>
+            </ul>
+            <div class="desktop-actions">
+              <a class="btn btn-primary" href="https://freecode.sh/download" target="_blank" rel="noopener">前往下载页</a>
+              <span class="desktop-note">下载包以官网当前版本为准</span>
+            </div>
+          </div>
+
+          <div class="platform-grid reveal">
+            <div class="platform platform-hot">
+              <span class="platform-icon" aria-hidden="true"></span>
+              <h3>Mac（Apple 芯片）</h3>
+              <p>打开 DMG，把 freecode 拖进“应用程序”。</p>
+            </div>
+            <div class="platform">
+              <span class="platform-icon" aria-hidden="true"></span>
+              <h3>Windows x64</h3>
+              <p>运行安装包；若是 ZIP，先完整解压再运行。</p>
+            </div>
+            <div class="platform">
+              <span class="platform-icon" aria-hidden="true"></span>
+              <h3>Ubuntu / Debian x64</h3>
+              <p>安装 .deb 包，就能在应用菜单里找到它。</p>
+            </div>
+            <div class="platform">
+              <span class="platform-icon" aria-hidden="true"></span>
+              <h3>Arch Linux x64</h3>
+              <p>用 pacman 安装下载好的 .pkg.tar.zst。</p>
+            </div>
+            <div class="platform platform-wide">
+              <span class="platform-icon" aria-hidden="true"></span>
+              <h3>便携版 Linux x64</h3>
+              <p>解压整个压缩包，在解压出的 freecode 文件夹里运行 <code>./freecode</code>。</p>
+            </div>
+          </div>
+        </div>
+        <p class="desktop-caveat reveal">
+          暂不支持 Intel 芯片的 Mac，以及 ARM 版 Windows / Linux。这些设备可以直接在浏览器里使用 freecode，项目运行在托管工作区中。
+        </p>
+      </section>
+
+      <!-- FAQ -->
+      <section class="section section-faq" id="faq">
+        <div class="section-head reveal">
+          <p class="kicker">常见问题</p>
+          <h2>你可能想知道的</h2>
+        </div>
+        <div class="faq-list">
+          <details class="reveal" open>
+            <summary>用 freecode 需要 API Key 或信用卡吗？</summary>
+            <p>不需要。登录 freecode 账户即可使用，不用购买模型点数，也不用填服务商的 API Key。如果你本身有 Claude Code、Codex 或 Antigravity 套餐，也可以在 Mac 版里接入，费用按对应套餐计算。</p>
+          </details>
+          <details class="reveal">
+            <summary>每日额度用完了会怎样？</summary>
+            <p>每日额度从你当天第一次向每日模型提问起算，24 小时后重置。额度耗尽后需要等重置，或者到账户的“奖励”里看看有没有可用的使用重置。较长的任务会消耗更多余额。</p>
+          </details>
+          <details class="reveal">
+            <summary>为什么页面上会出现赞助卡片？</summary>
+            <p>免费访问靠赞助分摊成本。赞助内容在界面里有清楚标注，不会被写进你的项目文件；它和写代码的过程是分开的。</p>
+          </details>
+          <details class="reveal">
+            <summary>做好的应用怎么发布？能绑自己的域名吗？</summary>
+            <p>项目完成后，打开 <code>+ → 项目</code>，在站点面板发布，就能获得 <code>.freecode.page</code> 链接。如果站点面板里有“自定义域名”，填入你的域名并按提示添加 DNS 记录，检测通过后即可生效，原来的链接也继续可用。</p>
+          </details>
+          <details class="reveal">
+            <summary>用手机也能做吗？</summary>
+            <p>可以。freecode 在浏览器里运行，手机上点右上角打开工作区面板，就能查看预览和站点。需要编辑电脑本地文件时，再换桌面版。</p>
+          </details>
+          <details class="reveal">
+            <summary>这个中文站和 freecode.sh 是什么关系？</summary>
+            <p>这是面向中文读者的介绍站，产品、额度和下载均以 <a href="https://freecode.sh/" target="_blank" rel="noopener">freecode.sh</a> 官网及其文档为准。开始使用、注册登录和下载安装请前往官网。</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="cta reveal">
+        <div class="cta-inner">
+          <p class="kicker">准备好了吗</p>
+          <h2>下一个想做的东西，<br />现在就告诉它。</h2>
+          <p class="section-sub">不用装环境，不用绑卡，打开就能写第一句。</p>
+          <div class="hero-actions cta-actions">
+            <a class="btn btn-primary btn-large" href="https://freecode.sh/" target="_blank" rel="noopener">免费开始构建</a>
+            <a class="btn btn-ghost btn-large" href="https://freecode.sh/docs" target="_blank" rel="noopener">阅读官方文档</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-name">freecode</span>
+        <span class="brand-tag">中文站</span>
+        <p>把想法说出口，代码就跑起来。</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h4>产品</h4>
+          <a href="https://freecode.sh/" target="_blank" rel="noopener">官网首页</a>
+          <a href="https://freecode.sh/download" target="_blank" rel="noopener">下载</a>
+          <a href="https://freecode.sh/docs/desktop" target="_blank" rel="noopener">桌面版安装</a>
+        </div>
+        <div>
+          <h4>文档</h4>
+          <a href="https://freecode.sh/docs" target="_blank" rel="noopener">快速开始</a>
+          <a href="https://freecode.sh/docs/models" target="_blank" rel="noopener">选择模型</a>
+          <a href="https://freecode.sh/docs/usage-limits" target="_blank" rel="noopener">额度说明</a>
+          <a href="https://freecode.sh/docs/publish" target="_blank" rel="noopener">发布站点</a>
+        </div>
+        <div>
+          <h4>了解更多</h4>
+          <a href="https://freecode.sh/blog/get-started" target="_blank" rel="noopener">新手指南</a>
+          <a href="https://freecode.sh/blog/introducing-freecode-desktop" target="_blank" rel="noopener">桌面版介绍</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 freecode 中文站 · 非官方中文介绍页面，内容以官网为准</span>
+        <span>域名 freecode.ndjp.net</span>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
