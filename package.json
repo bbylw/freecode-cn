@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "freecode 中文网站 —— 免费 AI 编程智能体",
+  "description": "freecode —— 免费 AI 编程智能体",
   "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": ">=22"
