@@ -1519,6 +1519,66 @@ code {
   .footer-cols {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .about-grid,
+  .about-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- docs section ---------- */
+.doc-card {
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.25s, transform 0.25s, background 0.25s;
+}
+
+.doc-card:hover {
+  border-color: rgba(255, 180, 84, 0.5);
+  background: var(--panel);
+  transform: translateY(-3px);
+}
+
+.doc-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+}
+
+.doc-card p {
+  flex: 1;
+}
+
+.doc-card-more {
+  margin-top: 18px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--amber);
+  opacity: 0.72;
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.doc-card:hover .doc-card-more {
+  opacity: 1;
+  transform: translateX(3px);
+}
+
+.docs-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 640px) {
+  .docs-more .btn {
+    width: 100%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

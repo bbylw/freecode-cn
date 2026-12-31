@@ -4,3 +4,4 @@ dist
 *.local
 .secrets
 .device-flow.json
+docs-src
