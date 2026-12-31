@@ -598,7 +598,7 @@ code {
   border-top: 1px solid var(--line);
 }
 .footer-brand p { margin: 14px 0 0; color: var(--muted); font-size: 0.9rem; }
-.footer-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.footer-cols { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
 .footer-cols h4 { margin: 0 0 12px; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
 .footer-cols a {
   display: block; padding: 4px 0; font-size: 0.92rem; color: var(--ink);
@@ -611,20 +611,7 @@ code {
   border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--muted);
 }
 
-/* ---------- docs section (homepage) ---------- */
-.section-docs .free-cards { overflow: hidden; }
-.doc-card { display: flex; flex-direction: column; transition: background 0.2s; }
-.doc-card:hover { background: var(--panel); }
-.doc-card h3 { font-size: 1.12rem; }
-.doc-card p { flex: 1; }
-.doc-card-more { margin-top: 18px; font-size: 0.86rem; font-weight: 600; color: var(--amber); opacity: 0.75; }
-.doc-card:hover .doc-card-more { opacity: 1; }
-
-.docs-more {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 16px; flex-wrap: wrap; margin-top: 24px;
-  color: var(--muted); font-size: 0.88rem;
-}
+/* 首页不再设文档卡片区：文档入口只保留在导航、CTA 与页脚小链接中。 */
 
 /* ---------- legacy hooks (kept harmless) ---------- */
 .marquee { display: none !important; }
@@ -659,7 +646,6 @@ code {
   .cta-inner { padding: 48px 22px; }
   .footer { grid-template-columns: 1fr; gap: 32px; }
   .footer-cols { grid-template-columns: repeat(2, 1fr); }
-  .docs-more .btn { width: 100%; }
   .faq-list details p { padding-right: 4px; }
 }
 
