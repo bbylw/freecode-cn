@@ -1,35 +1,88 @@
-# freecode 中文站
+# freecode
 
-面向中文读者的 freecode 介绍站：免费 AI 编程智能体，无需 API Key 与信用卡，浏览器 + 桌面双端，支持实时预览、一键发布和自定义域名。
+**freecode 是一款免费使用的 AI 编程智能体**：不需要 API Key，也不需要信用卡。用日常语言描述你想做的应用，它来写代码、运行预览、修改细节，最后帮你发布到网上。
 
-- 技术栈：Vite+（vite-plus）+ pnpm + TypeScript，原生 HTML / CSS / TS，无运行时框架依赖
-- 目标域名：`freecode.ndjp.net`
-- 内容以 [freecode.sh](https://freecode.sh/) 官网与 [官方文档](https://freecode.sh/docs) 为准
+无论你是在浏览器里直接打开，还是安装桌面版，都可以把想法说出口，让代码跑起来。
 
-## 本地开发
+## 核心亮点
 
-```bash
-pnpm install
-pnpm dev      # vp dev
-pnpm build    # vp build，产物在 dist/
-pnpm preview  # vp preview
-```
+- **说人话就能写代码**：不必先学语法。比如“做一个记账小工具，能按月看支出”，freecode 会理解上下文，写文件、装依赖、修报错。
+- **边做边看，实时预览**：每个任务完成后，应用直接跑在预览里；手机和电脑都能查看，改一句马上看到变化。
+- **一键发布，自带链接**：满意后发布即可获得 `.freecode.page` 地址，之后每次改动可以在合适时机点“发布更改”。
+- **支持自定义域名**：在站点面板里绑定自己的域名，按提示添加 DNS 记录，检测通过后生效。
+- **模型随聊随换**：在输入框旁切换模型，或输入 `/model`；每个对话独立记录自己的选择。
+- **从已有代码或模板起步**：可以导入 GitHub 仓库，也可以从模板库挑一个能跑的起点。
+- **浏览器 + 桌面双端**：浏览器打开即用；桌面版可以打开电脑上的本地文件夹，也能继续云端项目。
 
-## 目录
+## 四步，从想法到上线
 
-- `index.html`：页面结构（导航、Hero 工作台演示、能力、流程、模型与额度、桌面版、FAQ、CTA、页脚）
-- `src/style.css`：视觉与响应式样式
-- `src/main.ts`：打字机示例轮播、打包清单演示、模型切换与额度条、滚动显现
-- `vite.config.ts`：Vite+ 配置
-- `public/CNAME`：GitHub Pages 自定义域名 `freecode.ndjp.net`
-- `.github/workflows/deploy.yml`：GitHub Actions 自动构建并发布到 GitHub Pages
+1. **描述一个小应用**：打开工作台，在“你想做什么？”下面写下需求。建议先从一件小事开始，比如打包清单、纪念日提醒、小投票。
+2. **在预览里试运行**：任务结束后应用会自动跑起来。宽屏上预览在对话旁边；手机上点右上角打开工作区面板查看。
+3. **提一句修改**：哪里不顺眼直接说，改完刷新预览确认效果。
+4. **发布并分享**：打开 `+ → 项目`，在站点面板点“发布站点”获取公开链接，还可绑定自己的域名。
 
-## 部署到 GitHub Pages（GitHub Actions）
+## 模型与免费额度
 
-1. 仓库包含 `.github/workflows/deploy.yml`，推送到 `main` 会自动触发 `Deploy to GitHub Pages`。若仓库中还没有该文件，可在 GitHub 网页的 **Add file → Create new file** 中按本地同名文件内容创建。
-2. 在仓库 **Settings → Pages → Build and deployment** 中，把 **Source** 设为 **GitHub Actions**。
-3. 推送后等待 Actions 运行完成，站点发布到 `https://freecode.ndjp.net/`。
-4. 在 DNS 服务商为 `freecode.ndjp.net` 添加记录：
-   - DNS 托管在 Cloudflare 等支持 CNAME 接入的服务：`CNAME` 记录，主机名 `freecode`，目标 `bbylw.github.io`（Cloudflare 关闭代理）；
-   - 否则使用 A 记录：`185.199.108.153`、`185.199.109.153`、`185.199.110.153`、`185.199.111.153`，主机名 `freecode`。
-5. DNS 生效后，在 GitHub Pages 设置里确认 Custom domain 为 `freecode.ndjp.net`，勾选 **Enforce HTTPS**。
+- **每日额度**：首次向每日模型提问后开始计时，24 小时后重置。标准模型共用一份每日余额；在输入框输入 `/usage` 可查看剩余量。
+- **推广额度**：限时推广的模型（如 Muse Ember）有独立的计量条和重置时间。
+- **云端项目时长**：每个账户每天有 8 小时云端项目运行时长，按 UTC 零点重置。
+- **自带套餐也能接**：在 Mac 上使用 freecode Desktop，本地对话可以接入你已有的 Claude Code、Codex 或 Antigravity 套餐，额度按对应服务商计算。
+- **额度不够用**：可在账户的“奖励”里查看可用的使用重置。
+- **默认模型**：DeepSeek。模型阵容持续更新，以官方文档为准。
+
+## 关于赞助卡片
+
+免费访问由赞助分摊成本。界面里偶尔出现的赞助内容都有明确标识，并且**绝不会写进你的项目文件**，与写代码的过程完全分开。
+
+## 桌面版
+
+freecode Desktop 可以打开本地文件夹，让编程智能体在你熟悉的编辑器旁边工作；云端对话和本地对话共用同一份每日额度。权限由你决定（可完全放行，也可每次询问），Mac 和 Windows 支持后台更新。
+
+下载包与最新版本以官网为准：
+
+- **Mac（Apple 芯片）**：打开 DMG，把 freecode 拖进“应用程序”
+- **Windows x64**：运行安装包；若是 ZIP，先完整解压再运行
+- **Ubuntu / Debian x64**：安装 `.deb` 包
+- **Arch Linux x64**：用 pacman 安装 `.pkg.tar.zst`
+- **便携版 Linux x64**：解压后在文件夹内运行 `./freecode`
+
+暂不支持 Intel 芯片的 Mac 以及 ARM 版 Windows / Linux；这些设备可以直接在浏览器里使用 freecode，项目运行在托管工作区中。
+
+## 官方资源
+
+| 资源 | 链接 |
+| --- | --- |
+| 官网首页 | <https://freecode.sh/> |
+| 下载 freecode | <https://freecode.sh/download> |
+| 官方文档 | <https://freecode.sh/docs> |
+| 快速开始 / 新手指南 | <https://freecode.sh/blog/get-started> |
+| 模型说明 | <https://freecode.sh/docs/models> |
+| 额度说明 | <https://freecode.sh/docs/usage-limits> |
+| 发布站点 | <https://freecode.sh/docs/publish> |
+| 桌面版文档 | <https://freecode.sh/docs/desktop> |
+| 桌面版介绍 | <https://freecode.sh/blog/introducing-freecode-desktop> |
+
+## 常见问题
+
+**用 freecode 需要 API Key 或信用卡吗？**
+不需要。登录 freecode 账户即可使用，不用购买模型点数，也不用填服务商的 API Key。如果你本身有 Claude Code、Codex 或 Antigravity 套餐，也可以在 Mac 版里接入。
+
+**每日额度用完了会怎样？**
+额度从当天第一次向每日模型提问起算，24 小时后重置。额度耗尽后需要等待重置，或到账户的“奖励”里查看可用的使用重置。较长的任务会消耗更多余额。
+
+**做好的应用怎么发布？能绑自己的域名吗？**
+在项目完成后的站点面板发布即可获得链接；如果面板里有“自定义域名”，填入域名并按提示添加 DNS 记录，检测通过后即可生效，原来的链接也继续可用。
+
+**用手机也能做吗？**
+可以。freecode 在浏览器里运行，手机上点右上角打开工作区面板，就能查看预览和站点。需要编辑电脑本地文件时，再使用桌面版。
+
+**项目放在哪里？**
+云端项目托管在 freecode 的工作区里，随时可以重新打开；放在电脑上的文件夹由桌面版打开和编辑。
+
+## 相关站点
+
+- **freecode 中文介绍站**：<https://freecode.ndjp.net/>（非官方，面向中文读者整理 freecode 的玩法、额度与下载步骤，具体内容以 [freecode.sh](https://freecode.sh/) 官网及文档为准）
+
+---
+
+产品功能、额度规则与下载版本均以 [freecode.sh](https://freecode.sh/) 官网和官方文档为准。
