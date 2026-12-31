@@ -79,10 +79,6 @@ freecode Desktop 可以打开本地文件夹，让编程智能体在你熟悉的
 **项目放在哪里？**
 云端项目托管在 freecode 的工作区里，随时可以重新打开；放在电脑上的文件夹由桌面版打开和编辑。
 
-## 相关站点
-
-- **freecode 中文介绍站**：<https://freecode.ndjp.net/>（非官方，面向中文读者整理 freecode 的玩法、额度与下载步骤，具体内容以 [freecode.sh](https://freecode.sh/) 官网及文档为准）
-
 ---
 
 产品功能、额度规则与下载版本均以 [freecode.sh](https://freecode.sh/) 官网和官方文档为准。
