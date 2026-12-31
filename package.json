@@ -4,13 +4,16 @@
   "private": true,
   "type": "module",
   "description": "freecode 中文网站 —— 免费 AI 编程智能体",
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vp dev",
     "build": "vp build",
     "preview": "vp preview"
   },
   "devDependencies": {
-    "vite-plus": "latest"
+    "vite-plus": "^1.12.0"
   }
 }
