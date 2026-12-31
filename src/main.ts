@@ -115,26 +115,4 @@ modelOptions.forEach((option) => {
   });
 });
 
-/* ---------- 滚动显现 ---------- */
-const revealEls = document.querySelectorAll<HTMLElement>('.reveal');
-
-if ('IntersectionObserver' in window && !reducedMotion) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
-  );
-
-  revealEls.forEach((el, i) => {
-    el.style.transitionDelay = `${Math.min(i % 4, 3) * 70}ms`;
-    observer.observe(el);
-  });
-} else {
-  revealEls.forEach((el) => el.classList.add('is-visible'));
-}
+/* 滚动显现已移除：内容直接呈现，避免滚动到半路的区块迟迟不显示。 */
