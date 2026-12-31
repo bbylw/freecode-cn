@@ -6,7 +6,7 @@
 
 托管项目把对话、源文件和预览放在一起。后续请求作用在同一批文件上，所以你可以分多次完成一个应用。在[桌面版本地项目](/docs/#desktop)中，文件保存在电脑上的文件夹里。
 
-要新建项目，[在浏览器里创建](/docs/#browser-projects)或[导入 GitHub 仓库](/docs/#github-import)。要继续已有项目，打开[工作区](https://freecode.sh/app)并在侧边栏选择它。
+要新建项目，[在浏览器里创建](/docs/#browser-projects)或[导入 GitHub 代码库](/docs/#github-import)。要继续已有项目，打开[工作区](https://freecode.sh/app)并在侧边栏选择它。
 
 ## 熟悉工作区
 
@@ -23,7 +23,7 @@
 | Preview | [试用运行中的应用](/docs/#preview)，切换到手机尺寸，或在新标签页打开。 |
 | Changes | [查看上一个任务改了什么](/docs/#review-changes)，并恢复单个文件。 |
 | Files | [浏览项目、阅读并手动编辑文件](/docs/#files)。图片、PDF、Markdown、HTML 和 SVG 可渲染显示。 |
-| Project | 查看存储和最近保存时间、浏览文件夹，或[下载源码](/docs/#download-source)。在 Source 下选择文件会在 Files 中打开。GitHub 导入会显示原始仓库和提交。 |
+| Project | 查看存储和最近保存时间、浏览文件夹，或[下载源码](/docs/#download-source)。在 Source 下选择文件会在 Files 中打开。GitHub 导入会显示原始代码库和提交。 |
 | Site | [把项目发布到网上](/docs/#publish)、更新站点或下线。 |
 | Secrets | 为预览和已发布站点保存 API 密钥等私密值。见 [Worker 密钥](/docs/#publish)。登录后可用。 |
 | Terminal | 点右上角终端图标，[在项目工作区运行命令](/docs/#workspace-terminal)。登录后可用。 |

@@ -25,13 +25,29 @@ type Doc = {
   md: string;
 };
 
+type TocItem = {
+  id: string;
+  text: string;
+  level: 2 | 3;
+  index: number;
+};
+
+type SearchHit = {
+  doc: Doc;
+  score: number;
+  order: number;
+};
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobileQuery = window.matchMedia('(max-width: 980px)');
+
 const GROUPS = ['快速开始', '创建项目', '使用工作区', '分享作品', '本地开发', '账号与帮助'];
 
 const DOCS: Doc[] = [
   { slug: 'index', title: '构建第一个项目', group: '快速开始', md: indexMd },
   { slug: 'capabilities', title: '浏览器还是桌面版', group: '快速开始', md: capabilitiesMd },
   { slug: 'browser-projects', title: '在浏览器里创建项目', group: '创建项目', md: browserProjectsMd },
-  { slug: 'github-import', title: '导入 GitHub 仓库', group: '创建项目', md: githubImportMd },
+  { slug: 'github-import', title: '导入 GitHub 代码库', group: '创建项目', md: githubImportMd },
   { slug: 'projects', title: '查找和管理项目', group: '创建项目', md: projectsMd },
   { slug: 'project-chat', title: '在项目对话里协作', group: '使用工作区', md: projectChatMd },
   { slug: 'models', title: '选择模型', group: '使用工作区', md: modelsMd },
@@ -49,7 +65,7 @@ const DOCS: Doc[] = [
   { slug: 'allow-ads', title: '允许 freecode 展示广告', group: '账号与帮助', md: allowAdsMd },
 ];
 
-/* ---------- 极简 Markdown 渲染 ---------- */
+/* ---------- lightweight markdown renderer ---------- */
 
 function escapeHtml(value: string): string {
   return value
@@ -63,17 +79,17 @@ function renderInline(text: string): string {
   const codes: string[] = [];
   let out = escapeHtml(text);
 
-  out = out.replace(/`([^`]+)`/g, (_m, code: string) => {
+  out = out.replace(/`([^`]+)`/g, (_match, code: string) => {
     codes.push(code);
-    return `\u0000${codes.length - 1}\u0000`;
+    return `\uE000${codes.length - 1}\uE000`;
   });
 
-  out = out.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_m, alt: string, url: string) => {
+  out = out.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_match, alt: string, url: string) => {
     const cls = url.includes('/browsers/') ? 'doc-browser-icon' : 'doc-img';
     return `<img class="${cls}" src="${url}" alt="${alt}" loading="lazy" decoding="async" />`;
   });
 
-  out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, label: string, url: string) => {
+  out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_match, label: string, url: string) => {
     const external = /^https?:\/\//.test(url);
     const attrs = external ? ' target="_blank" rel="noopener"' : '';
     return `<a href="${url}"${attrs}>${label}</a>`;
@@ -81,7 +97,7 @@ function renderInline(text: string): string {
 
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   out = out.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
-  out = out.replace(/\u0000(\d+)\u0000/g, (_m, index: string) => `<code>${escapeHtml(codes[Number(index)])}</code>`);
+  out = out.replace(/\uE000(\d+)\uE000/g, (_match, index: string) => `<code>${escapeHtml(codes[Number(index)])}</code>`);
 
   return out;
 }
@@ -95,13 +111,13 @@ function splitTableRow(row: string): string[] {
     .map((cell) => cell.trim());
 }
 
-function renderMarkdown(md: string): string {
+function renderMarkdown(md: string, slug: string): string {
   const lines = md.replace(/\r\n/g, '\n').split('\n');
   const out: string[] = [];
   let i = 0;
+  let headingIndex = 0;
 
-  const isBlockStart = (line: string): boolean =>
-    /^(#{1,4}\s|```|>|\||- |---+\s*$)/.test(line);
+  const isBlockStart = (line: string): boolean => /^(#{1,4}\s|```|>|\||- |\d+\.\s|---+\s*$)/.test(line);
 
   while (i < lines.length) {
     const line = lines[i];
@@ -112,6 +128,7 @@ function renderMarkdown(md: string): string {
     }
 
     if (line.startsWith('```')) {
+      const lang = line.slice(3).trim() || 'code';
       i += 1;
       const buffer: string[] = [];
       while (i < lines.length && !lines[i].startsWith('```')) {
@@ -119,14 +136,18 @@ function renderMarkdown(md: string): string {
         i += 1;
       }
       i += 1;
-      out.push(`<div class="doc-code"><pre><code>${escapeHtml(buffer.join('\n'))}</code></pre></div>`);
+      out.push(
+        `<div class="doc-code"><div class="doc-code-bar"><span>${escapeHtml(lang)}</span><button class="doc-code-copy" type="button">复制代码</button></div><pre><code>${escapeHtml(buffer.join('\n'))}</code></pre></div>`,
+      );
       continue;
     }
 
     const heading = line.match(/^(#{1,4})\s+(.*)$/);
     if (heading) {
       const level = heading[1].length;
-      out.push(`<h${level}>${renderInline(heading[2])}</h${level}>`);
+      if (level >= 2) headingIndex += 1;
+      const id = level >= 2 ? ` id="${slug}-h-${headingIndex}"` : '';
+      out.push(`<h${level}${id}>${renderInline(heading[2])}</h${level}>`);
       i += 1;
       continue;
     }
@@ -146,17 +167,14 @@ function renderMarkdown(md: string): string {
       const paragraphs: string[] = [];
       let current: string[] = [];
       for (const item of buffer) {
-        if (item.trim()) {
-          current.push(item.trim());
-        } else if (current.length) {
+        if (item.trim()) current.push(item.trim());
+        else if (current.length) {
           paragraphs.push(current.join(''));
           current = [];
         }
       }
       if (current.length) paragraphs.push(current.join(''));
-      const inner = paragraphs
-        .map((p) => `<p>${renderInline(p)}</p>`)
-        .join('');
+      const inner = paragraphs.map((p) => `<p>${renderInline(p)}</p>`).join('');
       out.push(`<blockquote>${inner}</blockquote>`);
       continue;
     }
@@ -173,17 +191,29 @@ function renderMarkdown(md: string): string {
       const tbody = `<tbody>${body
         .map((row) => `<tr>${row.map((cell) => `<td>${renderInline(cell)}</td>`).join('')}</tr>`)
         .join('')}</tbody>`;
-      out.push(`<div class="doc-table"><table>${thead}${tbody}</table></div>`);
+      out.push(
+        `<div class="doc-table" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>${thead}${tbody}</table></div>`,
+      );
       continue;
     }
 
-    if (/^- /.test(line)) {
+    if (line.startsWith('- ')) {
       const items: string[] = [];
-      while (i < lines.length && /^- /.test(lines[i])) {
+      while (i < lines.length && lines[i].startsWith('- ')) {
         items.push(lines[i].replace(/^- /, ''));
         i += 1;
       }
       out.push(`<ul>${items.map((item) => `<li>${renderInline(item)}</li>`).join('')}</ul>`);
+      continue;
+    }
+
+    if (/^\d+\.\s/.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\d+\.\s/.test(lines[i])) {
+        items.push(lines[i].replace(/^\d+\.\s/, ''));
+        i += 1;
+      }
+      out.push(`<ol>${items.map((item) => `<li>${renderInline(item)}</li>`).join('')}</ol>`);
       continue;
     }
 
@@ -192,9 +222,8 @@ function renderMarkdown(md: string): string {
       buffer.push(lines[i].trim());
       i += 1;
     }
-    if (buffer.length) {
-      out.push(`<p>${renderInline(buffer.join(''))}</p>`);
-    } else {
+    if (buffer.length) out.push(`<p>${renderInline(buffer.join(''))}</p>`);
+    else {
       out.push(`<p>${renderInline(line.trim())}</p>`);
       i += 1;
     }
@@ -203,30 +232,53 @@ function renderMarkdown(md: string): string {
   return out.join('\n');
 }
 
-/* ---------- 构建页面 ---------- */
+/* ---------- build docs ---------- */
 
 const navEl = document.querySelector<HTMLElement>('#docs-nav');
+const resultsEl = document.querySelector<HTMLElement>('#docs-results');
 const articleEl = document.querySelector<HTMLElement>('#docs-article');
 const pagerEl = document.querySelector<HTMLElement>('#docs-pager');
+const tocNavEl = document.querySelector<HTMLElement>('#docs-toc-nav');
+const tocEl = document.querySelector<HTMLElement>('#docs-toc');
 const searchInput = document.querySelector<HTMLInputElement>('#docs-search-input');
+const searchCount = document.querySelector<HTMLElement>('#docs-search-count');
 const searchEmpty = document.querySelector<HTMLElement>('#docs-search-empty');
 const mobileCurrent = document.querySelector<HTMLElement>('#docs-mobile-current');
 const menuBtn = document.querySelector<HTMLButtonElement>('#docs-menu-btn');
+const closeBtn = document.querySelector<HTMLButtonElement>('#docs-close');
 const backdrop = document.querySelector<HTMLButtonElement>('#docs-backdrop');
 const sidebarEl = document.querySelector<HTMLElement>('#docs-sidebar');
+const docsMain = document.querySelector<HTMLElement>('#docs-main');
+const progressBar = document.querySelector<HTMLElement>('#docs-progress-bar');
+const mobileProgressBar = document.querySelector<HTMLElement>('#docs-mobile-progress-bar');
 
 const sections = new Map<string, HTMLElement>();
 const navLinks = new Map<string, HTMLAnchorElement>();
+const tocMap = new Map<string, TocItem[]>();
+const searchBodies = new Map<string, string>();
 const groupEls: HTMLElement[] = [];
-const searchIndex = new Map<string, string>();
+const DOC_INDEX = new Map(DOCS.map((doc, index) => [doc.slug, index + 1]));
 
 const plainText = (md: string): string =>
   md
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/[#>*`|_\-]/g, ' ')
-    .toLowerCase();
+    .replace(/[#>*`|_-]/g, ' ')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+
+function readingMinutes(md: string): number {
+  const plain = plainText(md);
+  const cjk = (plain.match(/[\u3400-\u9fff]/g) ?? []).length;
+  const words = (plain.replace(/[\u3400-\u9fff]/g, ' ').match(/[a-z0-9]+/g) ?? []).length;
+  return Math.max(1, Math.round(cjk / 280 + words / 180));
+}
+
+function tocText(node: HTMLElement): string {
+  return (node.textContent ?? '').replace(/\s+/g, ' ').trim();
+}
 
 if (navEl && articleEl && pagerEl) {
   for (const group of GROUPS) {
@@ -235,20 +287,30 @@ if (navEl && articleEl && pagerEl) {
 
     const title = document.createElement('p');
     title.className = 'docs-group-title';
-    title.textContent = group;
+    const groupDocs = DOCS.filter((item) => item.group === group);
+    const titleLabel = document.createElement('span');
+    titleLabel.textContent = group;
+    const titleCount = document.createElement('span');
+    titleCount.textContent = String(groupDocs.length).padStart(2, '0');
+    title.append(titleLabel, titleCount);
 
     const list = document.createElement('ul');
-    for (const doc of DOCS.filter((item) => item.group === group)) {
+    for (const doc of groupDocs) {
       const li = document.createElement('li');
       const link = document.createElement('a');
       link.href = `#${doc.slug}`;
       link.dataset.slug = doc.slug;
-      link.textContent = doc.title;
-      link.addEventListener('click', () => closeMobileNav());
+      const num = document.createElement('span');
+      num.className = 'doc-index';
+      num.textContent = String(DOC_INDEX.get(doc.slug) ?? '').padStart(2, '0');
+      const label = document.createElement('span');
+      label.className = 'doc-label';
+      label.textContent = doc.title;
+      link.append(num, label);
       li.append(link);
       list.append(li);
       navLinks.set(doc.slug, link);
-      searchIndex.set(doc.slug, `${doc.title} ${plainText(doc.md)}`);
+      searchBodies.set(doc.slug, plainText(doc.md));
     }
 
     groupWrap.append(title, list);
@@ -261,12 +323,33 @@ if (navEl && articleEl && pagerEl) {
     section.className = 'doc-section';
     section.id = `doc-${doc.slug}`;
     section.dataset.slug = doc.slug;
-    section.innerHTML = `<p class="doc-group">${doc.group}</p>${renderMarkdown(doc.md)}`;
+    section.innerHTML = `<div class="doc-meta"><span class="doc-group">${doc.group}</span><span>${String(
+      DOC_INDEX.get(doc.slug) ?? '',
+    ).padStart(2, '0')} / ${DOCS.length} · 约 ${readingMinutes(doc.md)} 分钟</span></div>${renderMarkdown(
+      doc.md,
+      doc.slug,
+    )}`;
     section.hidden = true;
     articleEl.append(section);
     sections.set(doc.slug, section);
+
+    const toc: TocItem[] = [];
+    let h2Index = 0;
+    section.querySelectorAll<HTMLElement>('h2, h3').forEach((heading) => {
+      if (!heading.id) return;
+      const level = heading.tagName === 'H2' ? 2 : 3;
+      if (level === 2) h2Index += 1;
+      toc.push({ id: heading.id, text: tocText(heading), level, index: level === 2 ? h2Index : 0 });
+    });
+    tocMap.set(doc.slug, toc);
   }
 }
+
+/* ---------- routing, pager, toc ---------- */
+
+let activeTocButtons: HTMLButtonElement[] = [];
+let activeHeadings: HTMLElement[] = [];
+let tocButtonsAll: HTMLButtonElement[] = [];
 
 function slugFromHash(): string {
   const raw = decodeURIComponent(window.location.hash.replace(/^#/, ''));
@@ -274,13 +357,7 @@ function slugFromHash(): string {
   return DOCS.some((doc) => doc.slug === slug) ? slug : 'index';
 }
 
-function closeMobileNav() {
-  document.body.classList.remove('docs-menu-open');
-  if (backdrop) backdrop.hidden = true;
-  menuBtn?.setAttribute('aria-expanded', 'false');
-}
-
-function renderPager(slug: string) {
+function renderPager(slug: string): void {
   if (!pagerEl) return;
   const index = DOCS.findIndex((doc) => doc.slug === slug);
   const prev = DOCS[index - 1];
@@ -288,18 +365,136 @@ function renderPager(slug: string) {
   const parts: string[] = [];
   if (prev) {
     parts.push(
-      `<a class="docs-pager-link docs-pager-prev" href="#${prev.slug}"><small>← 上一篇</small><strong>${prev.title}</strong></a>`,
+      `<a class="docs-pager-link docs-pager-prev" href="#${prev.slug}"><small>上一章 · ${String(index).padStart(
+        2,
+        '0',
+      )}</small><strong>${prev.title}</strong></a>`,
     );
   }
   if (next) {
     parts.push(
-      `<a class="docs-pager-link docs-pager-next" href="#${next.slug}"><small>下一篇 →</small><strong>${next.title}</strong></a>`,
+      `<a class="docs-pager-link docs-pager-next" href="#${next.slug}"><small>下一章 · ${String(index + 2).padStart(
+        2,
+        '0',
+      )}</small><strong>${next.title}</strong></a>`,
     );
   }
   pagerEl.innerHTML = parts.join('');
 }
 
-function showDoc(slug: string, scroll: boolean) {
+function renderToc(slug: string): void {
+  if (!tocNavEl) return;
+  tocNavEl.replaceChildren();
+  const items = tocMap.get(slug) ?? [];
+  activeTocButtons = [];
+  activeHeadings = [];
+
+  items.forEach((item) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.target = item.id;
+    button.dataset.level = String(item.level);
+
+    if (item.level === 2) {
+      const num = document.createElement('span');
+      num.className = 'toc-num';
+      num.textContent = String(item.index).padStart(2, '0');
+      button.append(num);
+    }
+    const label = document.createElement('span');
+    label.textContent = item.text;
+    button.append(label);
+
+    button.addEventListener('click', () => {
+      const heading = document.getElementById(item.id);
+      if (!heading) return;
+      heading.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      heading.setAttribute('tabindex', '-1');
+      heading.focus({ preventScroll: true });
+    });
+
+    tocNavEl.append(button);
+    activeTocButtons.push(button);
+    const heading = document.getElementById(item.id);
+    if (heading) activeHeadings.push(heading);
+  });
+
+  tocButtonsAll = activeTocButtons;
+  if (tocEl) tocEl.hidden = items.length === 0;
+}
+
+function updateScrollUI(): void {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+  if (progressBar) progressBar.style.transform = `scaleX(${ratio})`;
+  if (mobileProgressBar) mobileProgressBar.style.transform = `scaleX(${ratio})`;
+
+  if (!activeHeadings.length) return;
+  let activeId = activeHeadings[0].id;
+  for (const heading of activeHeadings) {
+    if (heading.getBoundingClientRect().top <= 150) activeId = heading.id;
+  }
+  tocButtonsAll.forEach((button) => {
+    const on = button.dataset.target === activeId;
+    button.classList.toggle('is-active', on);
+    if (on) button.setAttribute('aria-current', 'location');
+    else button.removeAttribute('aria-current');
+  });
+}
+
+/* ---------- mobile drawer ---------- */
+let docsMenuOpen = false;
+
+function syncSidebarInert(): void {
+  if (!sidebarEl) return;
+  const hidden = mobileQuery.matches && !docsMenuOpen;
+  if (hidden) {
+    sidebarEl.setAttribute('inert', '');
+    sidebarEl.setAttribute('aria-hidden', 'true');
+  } else {
+    sidebarEl.removeAttribute('inert');
+    sidebarEl.removeAttribute('aria-hidden');
+  }
+}
+
+function setDocsMenu(open: boolean, returnFocus = true): void {
+  if (!menuBtn || !backdrop) return;
+  docsMenuOpen = open;
+  document.body.classList.toggle('docs-menu-open', open);
+  backdrop.hidden = !open;
+  menuBtn.setAttribute('aria-expanded', String(open));
+  syncSidebarInert();
+
+  [docsMain, tocEl, document.querySelector<HTMLElement>('.site-header')].forEach((el) => {
+    if (!el) return;
+    if (open) el.setAttribute('inert', '');
+    else el.removeAttribute('inert');
+  });
+
+  if (open) {
+    window.setTimeout(() => {
+      const active = navLinks.get(slugFromHash());
+      if (active) active.scrollIntoView({ block: 'center' });
+      closeBtn?.focus();
+    }, 60);
+  } else if (returnFocus) {
+    menuBtn.focus();
+  }
+}
+
+menuBtn?.addEventListener('click', () => setDocsMenu(true));
+closeBtn?.addEventListener('click', () => setDocsMenu(false));
+backdrop?.addEventListener('click', () => setDocsMenu(false));
+
+mobileQuery.addEventListener('change', () => {
+  if (!mobileQuery.matches && docsMenuOpen) setDocsMenu(false, false);
+  syncSidebarInert();
+});
+
+syncSidebarInert();
+
+/* ---------- show a doc ---------- */
+function showDoc(slug: string, scroll: boolean): void {
   const doc = DOCS.find((item) => item.slug === slug) ?? DOCS[0];
 
   sections.forEach((section, key) => {
@@ -311,7 +506,7 @@ function showDoc(slug: string, scroll: boolean) {
     link.classList.toggle('is-active', active);
     if (active) {
       link.setAttribute('aria-current', 'page');
-      link.scrollIntoView({ block: 'nearest' });
+      if (!mobileQuery.matches || docsMenuOpen) link.scrollIntoView({ block: 'nearest' });
     } else {
       link.removeAttribute('aria-current');
     }
@@ -320,66 +515,220 @@ function showDoc(slug: string, scroll: boolean) {
   document.title = `${doc.title} · freecode 文档`;
   if (mobileCurrent) mobileCurrent.textContent = doc.title;
   renderPager(doc.slug);
-  closeMobileNav();
+  renderToc(doc.slug);
+  if (docsMenuOpen) setDocsMenu(false, false);
 
-  if (scroll) {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  if (scroll) window.scrollTo(0, 0);
+  window.requestAnimationFrame(updateScrollUI);
+}
+
+window.addEventListener('hashchange', () => {
+  clearSearch(false);
+  showDoc(slugFromHash(), true);
+});
+
+/* ---------- sidebar links: clear search on navigation ---------- */
+navEl?.addEventListener('click', (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLElement)) return;
+  if (!target.closest('a')) return;
+  if (searchInput?.value.trim()) clearSearch(false);
+  if (docsMenuOpen) setDocsMenu(false, false);
+});
+
+/* ---------- search ---------- */
+let currentMatches: Doc[] = [];
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function highlightHtml(text: string, query: string): string {
+  const safe = escapeHtml(text);
+  if (!query) return safe;
+  try {
+    return safe.replace(new RegExp(`(${escapeRegExp(escapeHtml(query))})`, 'gi'), '<mark>$1</mark>');
+  } catch {
+    return safe;
   }
 }
 
-window.addEventListener('hashchange', () => showDoc(slugFromHash(), true));
+function makeSnippet(body: string, query: string): string {
+  const index = body.indexOf(query);
+  if (index < 0) return body.slice(0, 78) + (body.length > 78 ? '…' : '');
+  const start = Math.max(0, index - 26);
+  const end = Math.min(body.length, index + query.length + 62);
+  return `${start > 0 ? '…' : ''}${body.slice(start, end)}${end < body.length ? '…' : ''}`;
+}
 
-if (searchInput) {
-  searchInput.addEventListener('input', () => {
-    const query = searchInput.value.trim().toLowerCase();
-    let visibleCount = 0;
+function runSearch(raw: string): void {
+  if (!navEl || !resultsEl) return;
+  const query = raw.trim().toLowerCase();
+  resultsEl.replaceChildren();
 
-    navLinks.forEach((link, slug) => {
-      const haystack = searchIndex.get(slug) ?? '';
-      const match = !query || haystack.includes(query);
-      const li = link.parentElement;
-      if (li) li.hidden = !match;
-      if (match) visibleCount += 1;
-    });
-
+  if (!query) {
+    navEl.hidden = false;
+    resultsEl.hidden = true;
+    if (searchCount) searchCount.textContent = '';
+    if (searchEmpty) searchEmpty.hidden = true;
     groupEls.forEach((groupEl) => {
-      const anyVisible = Array.from(groupEl.querySelectorAll('li')).some((li) => !(li as HTMLElement).hidden);
-      groupEl.hidden = !anyVisible;
+      groupEl.hidden = false;
     });
+    currentMatches = [];
+    return;
+  }
 
-    if (searchEmpty) searchEmpty.hidden = visibleCount > 0;
+  const hits: SearchHit[] = [];
+  DOCS.forEach((doc, order) => {
+    const titleHit = doc.title.toLowerCase().includes(query);
+    const body = searchBodies.get(doc.slug) ?? '';
+    const bodyHit = body.includes(query);
+    if (titleHit || bodyHit) hits.push({ doc, score: titleHit ? 0 : 1, order });
   });
+  hits.sort((a, b) => a.score - b.score || a.order - b.order);
 
-  searchInput.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter') return;
-    const firstVisible = Array.from(navLinks.values()).find((link) => !link.parentElement?.hidden);
-    if (firstVisible) {
-      event.preventDefault();
-      window.location.hash = `#${firstVisible.dataset.slug}`;
-    }
+  currentMatches = hits.map((hit) => hit.doc);
+  navEl.hidden = true;
+  resultsEl.hidden = hits.length === 0;
+  if (searchEmpty) searchEmpty.hidden = hits.length !== 0;
+  if (searchCount) searchCount.textContent = hits.length ? `${hits.length} 篇匹配` : '没有匹配的章节';
+
+  hits.forEach(({ doc }) => {
+    const body = searchBodies.get(doc.slug) ?? '';
+    const link = document.createElement('a');
+    link.className = 'docs-result';
+    link.href = `#${doc.slug}`;
+
+    const meta = document.createElement('span');
+    meta.className = 'docs-result-meta';
+    meta.textContent = `${String(DOC_INDEX.get(doc.slug) ?? '').padStart(2, '0')} · ${doc.group}`;
+
+    const title = document.createElement('strong');
+    title.innerHTML = highlightHtml(doc.title, query);
+
+    const snippet = document.createElement('p');
+    snippet.innerHTML = highlightHtml(makeSnippet(body, query), query);
+
+    link.append(meta, title, snippet);
+    link.addEventListener('click', () => {
+      clearSearch(false);
+      if (docsMenuOpen) setDocsMenu(false, false);
+    });
+    resultsEl.append(link);
   });
 }
 
-menuBtn?.addEventListener('click', () => {
-  const open = document.body.classList.toggle('docs-menu-open');
-  if (backdrop) backdrop.hidden = !open;
-  menuBtn.setAttribute('aria-expanded', String(open));
-  if (open) {
-    const active = navLinks.get(slugFromHash());
-    active?.scrollIntoView({ block: 'center' });
+function clearSearch(focus: boolean): void {
+  if (!searchInput) return;
+  if (searchInput.value) {
+    searchInput.value = '';
+    runSearch('');
+  }
+  if (focus) searchInput.focus();
+}
+
+searchInput?.addEventListener('input', () => {
+  if (searchInput) runSearch(searchInput.value);
+});
+searchInput?.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    if (currentMatches.length) {
+      event.preventDefault();
+      const slug = currentMatches[0].slug;
+      clearSearch(false);
+      window.location.hash = `#${slug}`;
+      if (slugFromHash() === slug) showDoc(slug, true);
+    }
+  } else if (event.key === 'Escape') {
+    if (searchInput.value) {
+      event.preventDefault();
+      clearSearch(true);
+    } else {
+      searchInput.blur();
+    }
   }
 });
 
-backdrop?.addEventListener('click', closeMobileNav);
-
+/* ---------- keyboard shortcuts & global escape ---------- */
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') closeMobileNav();
+  const target = event.target;
+  const typing =
+    target instanceof HTMLElement && (target.matches('input, textarea, select') || target.isContentEditable);
+
+  if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
+    event.preventDefault();
+    if (mobileQuery.matches && !docsMenuOpen) setDocsMenu(true);
+    searchInput?.focus();
+    searchInput?.select();
+    return;
+  }
+
+  if (event.key === 'Escape' && docsMenuOpen) {
+    event.preventDefault();
+    setDocsMenu(false);
+  }
 });
 
-if (sidebarEl) {
-  sidebarEl.addEventListener('click', (event) => {
-    if ((event.target as HTMLElement).closest('a')) closeMobileNav();
-  });
+/* ---------- copy code blocks ---------- */
+function legacyCopy(value: string): boolean {
+  try {
+    const area = document.createElement('textarea');
+    area.value = value;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
 }
+
+function copyText(value: string): Promise<boolean> {
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(value).then(
+      () => true,
+      () => legacyCopy(value),
+    );
+  }
+  return Promise.resolve(legacyCopy(value));
+}
+
+articleEl?.addEventListener('click', async (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLElement)) return;
+  const button = target.closest<HTMLButtonElement>('.doc-code-copy');
+  if (!button) return;
+  const code = button.closest('.doc-code')?.querySelector('code');
+  if (!code) return;
+  const ok = await copyText(code.textContent ?? '');
+  button.textContent = ok ? '已复制' : '复制失败';
+  window.setTimeout(() => {
+    button.textContent = '复制代码';
+  }, 1600);
+});
+
+/* ---------- scroll progress & toc highlight ---------- */
+let scrollTicking = false;
+
+function onScroll(): void {
+  scrollTicking = false;
+  updateScrollUI();
+}
+
+window.addEventListener(
+  'scroll',
+  () => {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    window.requestAnimationFrame(onScroll);
+  },
+  { passive: true },
+);
+window.addEventListener('resize', () => window.requestAnimationFrame(updateScrollUI));
 
 showDoc(slugFromHash(), false);

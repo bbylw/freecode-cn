@@ -4,9 +4,9 @@
 
 ## 打开 Files 标签页
 
-选择 **+ → Files**。在 **Project → Overview → Source** 下选择文件、点击回复里的文件链接，或在 [Changes](/docs/#review-changes) 里点 **Browse files**，也会打开该标签页。桌面版本地项目中，对话顶部的项目菜单里也有 **Browse files**。
+打开 **+** 菜单，选择 **Files**。在 **Project** 面板的 **Overview** 里找到 **Source**，选择文件、点击回复里的文件链接，或在 [Changes](/docs/#review-changes) 里点 **Browse files**，也会打开该标签页。桌面版本地项目中，对话顶部的项目菜单里也有 **Browse files**。
 
-文件树在你阅读的文件旁边。用工具栏里的文件树按钮隐藏或显示它。窄屏上选中文件后文件树会收起。
+文件树在你阅读的文件旁边。用工具栏里的文件树按钮隐藏或显示它。窄屏上选好某个文件后，文件树会收起。
 
 ## 查找文件
 

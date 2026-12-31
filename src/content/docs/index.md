@@ -32,7 +32,7 @@
 
 ## 发布
 
-选择 **+ → Project**，在面板顶部选择 **Site**，然后点 **Publish site**。如提示登录，请先登录。出现 **View published site** 时打开它，这个链接就是可以分享的地址。之后有改动时，选择 **Publish changes** 发布更新。[了解发布和下线](/docs/#publish)。
+打开 **+** 菜单，选择 **Project**，在面板顶部选择 **Site**，然后点 **Publish site**。如提示登录，请先登录。出现 **View published site** 时打开它，这个链接就是可以分享的地址。之后有改动时，选择 **Publish changes** 发布更新。[了解发布和下线](/docs/#publish)。
 
 ## 继续前进
 

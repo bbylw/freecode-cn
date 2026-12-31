@@ -5,7 +5,7 @@
 ## 第一次发布
 
 - 在 [Preview](/docs/#preview) 里测试项目。
-- 当前任务结束后，选择 **+ → Project**，再在面板顶部选择 **Site**。
+- 当前任务结束后，打开 **+** 菜单，选择 **Project**，再在面板顶部选择 **Site**。
 - 为你的 `.freecode.page` 地址输入名称，或留空让 freecode 生成一个易读的链接，例如 `f1-calendar-tracker-sage.freecode.page`。选择 **Publish site**。如提示登录，请先登录。
 - freecode 准备发布时跟随对话查看进度。**Site** 里出现线上链接后，先打开并试用页面，再分享地址。
 
@@ -23,7 +23,7 @@
 
 ## 设置 Worker 密钥
 
-如果弹出安全表单，在那里保存要求的值，然后再次点 **Publish site** 或 **Publish changes**。可用共享时，表单默认选中 **Development and published site**。也可以在 **+ → Project** 的 **Secrets** 里直接管理。开发值和共享值供预览和你运行的 Development 测试使用；线上站点要保存 Publish 值或共享值。Worker 会以绑定形式收到这些值。密钥值不会进入项目文件和普通 Linux shell 会话。
+如果弹出安全表单，在那里保存要求的值，然后再次点 **Publish site** 或 **Publish changes**。可用共享时，表单默认选中 **Development and published site**。也可以在 **+** 菜单的 **Project** 面板里打开 **Secrets** 直接管理。开发值和共享值供预览和你运行的 Development 测试使用；线上站点要保存 Publish 值或共享值。Worker 会以绑定形式收到这些值。密钥值不会进入项目文件和普通 Linux shell 会话。
 
 如果你维护 Worker，在 `wrangler.jsonc` 里声明需要的绑定名称。例如：
 

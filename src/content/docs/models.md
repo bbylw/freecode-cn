@@ -54,7 +54,7 @@ freecode 会在你的电脑上运行各服务商官方的命令行工具，绝�
 | 费用 | 免费 | 通过你在该服务商的套餐计费 |
 | 限制 | 你的 freecode 额度 | 该服务商套餐的限制 |
 | 适用位置 | 浏览器和桌面版 | Mac 桌面版里的本地对话 |
-| 用量显示位置 | Settings → Usage 的 Allowances | Settings → Usage 的 Connected providers |
+| 用量显示位置 | **Settings** 里的 **Usage** 下的 **Allowances** | **Settings** 里的 **Usage** 下的 **Connected providers** |
 | [个性化](/docs/#project-instructions) | 生效 | 不生效 |
 
 **Connected providers** 会显示每个已登录工具上报的用量窗口、剩余百分比和重置时间。点那里的 **Refresh** 获取最新读数。

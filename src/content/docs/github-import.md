@@ -1,32 +1,32 @@
-# 导入 GitHub 仓库
+# 导入 GitHub 代码库
 
-从仓库默认分支的副本开始一个 freecode 项目，并确认导入的是哪个提交。
+从代码库默认分支的副本开始一个 freecode 项目，并确认导入的是哪个提交。
 
-## 选择仓库
+## 选择代码库
 
-- 在工作区选择 **New project**，然后在提示词下方选择 **Import from GitHub**。在[首页](https://freecode.sh/)则选择 **Connect GitHub**。按提示登录，并选择 freecode 可读取的仓库。
-- 在 **Choose a repository** 下输入仓库名称的一部分。每个条目会显示所有者、仓库名、可见性和分支。
-- 选择仓库并点 **Import repository**。等导入完成后再让智能体编辑任何内容。
+- 在工作区选择 **New project**，然后在提示词下方选择 **Import from GitHub**。在[首页](https://freecode.sh/)则选择 **Connect GitHub**。按提示登录，并选择 freecode 可读取的代码库。
+- 在 **Choose a repository** 下输入代码库名称的一部分。每个条目会显示所有者、代码库名、可见性和分支。
+- 选择代码库并点 **Import repository**。等导入完成后再让智能体编辑任何内容。
 
 ## 检查来源
 
-选择 **+ → Project**。在 **Source** 下可以打开仓库链接，或查看导入的提交。选择文件夹可以浏览，选择文件会在 **Files** 里打开。项目拥有默认分支的独立副本，在 freecode 中的编辑只留在该项目里。
+打开 **+** 菜单，选择 **Project**。在 **Source** 下可以打开代码库链接，或查看导入的提交。选择文件夹可以浏览，选择文件会在 **Files** 里打开。项目拥有默认分支的独立副本，在 freecode 中的编辑只留在该项目里。
 
-要把修改带回你的仓库，请[下载源码](/docs/#download-source)，在本地检查更改后再提交。
+要把修改带回你的代码库，请[下载源码](/docs/#download-source)，在本地检查更改后再提交。
 
-如果仓库里有 `AGENTS.md`，或 `.agents/skills` 下有技能，freecode 会在导入的项目里使用它们。见[项目指令与技能](/docs/#project-instructions)。
+如果代码库里有 `AGENTS.md`，或 `.agents/skills` 下有技能，freecode 会在导入的项目里使用它们。见[项目指令与技能](/docs/#project-instructions)。
 
 想在自己的克隆里用 Git 分支工作，可以用 [freecode Desktop](/docs/#desktop) 打开文件夹，让对话在[独立 worktree](/docs/#desktop-worktrees)里运行。
 
-## 如果找不到某个仓库
+## 如果找不到某个代码库
 
-搜索框只过滤已经加载的仓库。出现 **Load more repositories** 时点它。如果仓库不在你授权的范围内，选择 **Choose more on GitHub**，授予访问权限后回到 freecode。
+搜索框只过滤已经加载的代码库。出现 **Load more repositories** 时点它。如果代码库不在你授权的范围内，选择 **Choose more on GitHub**，授予访问权限后回到 freecode。
 
 如果项目打开时导入尚未完成，在对话上方的提示里选择 **Retry import**。
 
 ## 分享模板
 
-在公开 GitHub 仓库默认分支的根目录添加 GitHub 认可的 OSI 许可证，以及一个 `freecode.jsonc` 文件。freecode 会先验证这两项，模板才会进入审核。下面这个示例以 Dynamic Worker 启动。
+在公开 GitHub 代码库默认分支的根目录添加 GitHub 认可的 OSI 许可证，以及一个 `freecode.jsonc` 文件。freecode 会先验证这两项，模板才会进入审核。下面这个示例以 Dynamic Worker 启动。
 
 ```json
 {
@@ -94,6 +94,6 @@ freecode 从 `template.title` 和 `template.description` 获取展示名称和�
 
 要启用外观切换，给每张幻灯片都设置 `darkPath`，并用 `path` 指向对应的浅色截图。两张图保持相同尺寸，并展示同一视图。
 
-把 PNG、JPEG、WebP 或 AVIF 图片提交到仓库，用相对路径引用。freecode 会从 GitHub 的 raw 内容主机按与列表相同的提交加载图片。每个路径最长 180 个字符，只能使用字母、数字、句点、下划线和连字符，文件夹之间用 `/`。每条说明最长 120 个字符。
+把 PNG、JPEG、WebP 或 AVIF 图片提交到代码库，用相对路径引用。freecode 会从 GitHub 的 raw 内容主机按与列表相同的提交加载图片。每个路径最长 180 个字符，只能使用字母、数字、句点、下划线和连字符，文件夹之间用 `/`。每条说明最长 120 个字符。
 
-登录后在[模板库](https://freecode.sh/templates)选择 **Submit a template**。表单里最多可建议两个标签，最终展示的标签由审核者决定。每 24 小时最多提交两个仓库，最多两个等待审核。模板通过后，任何人都可以用它开始项目。从 GitHub 同步会更新新项目可用的版本，已有项目保留启动时的副本。
+登录后在[模板库](https://freecode.sh/templates)选择 **Submit a template**。表单里最多可建议两个标签，最终展示的标签由审核者决定。每 24 小时最多提交两个代码库，最多两个等待审核。模板通过后，任何人都可以用它开始项目。从 GitHub 同步会更新新项目可用的版本，已有项目保留启动时的副本。

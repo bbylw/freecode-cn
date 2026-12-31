@@ -28,9 +28,9 @@
 
 如果找不到，选择 **Search projects** 输入名称的一部分，或查看 **Archived projects**。还没打开完的提示词会显示在 **Unfinished chats** 下。[进一步了解项目](/docs/#projects)。
 
-## 从 GitHub 仓库开始
+## 从 GitHub 代码库开始
 
-在工作区选择 **New project**，再在提示词下方选择 **Import from GitHub**。在首页则先选择 **Connect GitHub** 再提交提示词。选择 freecode 可读取的仓库，然后挑一个开始工作。完整步骤见[导入 GitHub 仓库](/docs/#github-import)。
+在工作区选择 **New project**，再在提示词下方选择 **Import from GitHub**。在首页则先选择 **Connect GitHub** 再提交提示词。选择 freecode 可读取的代码库，然后挑一个开始工作。完整步骤见[导入 GitHub 代码库](/docs/#github-import)。
 
 ## 电脑上的文件
 

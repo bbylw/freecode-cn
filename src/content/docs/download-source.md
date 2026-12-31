@@ -5,8 +5,8 @@
 ## 导出源码
 
 - 打开要导出的项目。
-- 等待当前任务或仓库导入完成。
-- 选择 **+ → Project**。
+- 等待当前任务或代码库导入完成。
+- 打开 **+** 菜单，选择 **Project**。
 - 选择 **Download source**。
 - 在电脑上解压 ZIP，用编辑器或 [freecode Desktop](/docs/#desktop) 打开文件夹。
 

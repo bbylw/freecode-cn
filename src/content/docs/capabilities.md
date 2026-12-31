@@ -4,7 +4,7 @@
 
 ## 浏览器
 
-想不安装任何东西就把一个 Web 应用跑起来，可以直接从 [freecode.sh](https://freecode.sh/) 开始。描述一个想法，或导入一个 GitHub 仓库。freecode 会托管文件和预览，你可以在工作区里发布站点。
+想不安装任何东西就把一个 Web 应用跑起来，可以直接从 [freecode.sh](https://freecode.sh/) 开始。描述一个想法，或导入一个 GitHub 代码库。freecode 会托管文件和预览，你可以在工作区里发布站点。
 
 [在浏览器里创建项目](/docs/#browser-projects)
 

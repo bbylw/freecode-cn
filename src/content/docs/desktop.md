@@ -48,7 +48,7 @@
 - [在 Git worktree 里开始对话](/docs/#desktop-worktrees)，把较大的修改放在独立分支上。
 - [选择模型](/docs/#models)。在 Mac 上还可以接入你已有的 Claude Code、Codex 或 Antigravity 套餐。
 - [添加项目指令和技能](/docs/#project-instructions)，让每段对话都从你的规则开始。
-- 处理长任务时，在 **Settings → Configuration → This computer** 下开启 **Chat completion notifications** 或 **Prevent sleep while running**。
+- 处理长任务时，在 **Settings** 里打开 **Configuration**，再选择 **This computer**，开启 **Chat completion notifications** 或 **Prevent sleep while running**。
 - 同一台电脑上打开 Discord 时，应用打开期间你的资料会显示 “Coding with freecode”，不会提及你的项目或文件名。在同一位置关闭 **Show on Discord** 即可隐藏。
 
 ## 更新应用
