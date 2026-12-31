@@ -4442,6 +4442,298 @@ details[open] .faq-plus::after {
   }
 }
 
+
+/* =========================================================
+   Polish: progress, chapter rail, reveal, ambient motion
+   ========================================================= */
+.scroll-progress {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.site-header.is-scrolled .scroll-progress {
+  opacity: 1;
+}
+
+.scroll-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--grad);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.chapter-rail {
+  display: none;
+}
+
+@media (min-width: 1440px) and (hover: hover) {
+  .chapter-rail {
+    position: fixed;
+    top: 50%;
+    right: 10px;
+    z-index: 45;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    width: 32px;
+    transform: translateY(-50%);
+  }
+
+  .chapter-rail a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    width: 100%;
+    padding: 6px 0;
+    color: var(--faint);
+    text-decoration: none;
+  }
+
+  .rail-no {
+    flex: 0 0 auto;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    color: var(--faint);
+    transition: color 0.22s ease;
+  }
+
+  .chapter-rail i {
+    display: block;
+    flex: 0 0 auto;
+    width: 12px;
+    height: 2px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.22);
+    transition:
+      width 0.28s var(--ease),
+      background 0.28s ease;
+  }
+
+  .chapter-rail a:hover .rail-no,
+  .chapter-rail a.is-active .rail-no {
+    color: var(--text);
+  }
+
+  .chapter-rail a:hover i {
+    width: 20px;
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  .chapter-rail a.is-active i {
+    width: 28px;
+    background: var(--grad);
+    box-shadow: 0 0 12px rgba(255, 77, 109, 0.45);
+  }
+
+  .rail-label {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 6px);
+    padding: 4px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: rgba(15, 12, 22, 0.92);
+    font-family: var(--font-body);
+    font-size: 0.68rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--text);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(6px, -50%);
+    transition:
+      opacity 0.2s ease,
+      transform 0.24s var(--ease);
+  }
+
+  .chapter-rail a:hover .rail-label,
+  .chapter-rail a:focus-visible .rail-label {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-ready [data-reveal] {
+    opacity: 0;
+  }
+
+  .reveal-ready [data-reveal].is-revealed {
+    opacity: 1;
+    animation: reveal-up 0.82s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms) both;
+  }
+
+  @keyframes reveal-up {
+    from {
+      opacity: 0;
+      translate: 0 26px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}
+
+@media print {
+  .reveal-ready [data-reveal] {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}
+
+.ticker.is-paused .ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes orb-drift-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-24px, 20px, 0) scale(1.08);
+  }
+}
+
+@keyframes orb-drift-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(18px, -16px, 0) scale(1.06);
+  }
+}
+
+@keyframes spark-sway {
+  0%,
+  100% {
+    transform: translateY(-50%) rotate(8deg) scale(1);
+  }
+  50% {
+    transform: translateY(calc(-50% - 10px)) rotate(13deg) scale(1.04);
+  }
+}
+
+.cta-orb-a {
+  animation: orb-drift-a 15s ease-in-out infinite alternate;
+}
+
+.cta-orb-b {
+  animation: orb-drift-b 19s ease-in-out infinite alternate;
+}
+
+.cta-spark {
+  animation: spark-sway 7.5s ease-in-out infinite;
+}
+
+/* ---------- touch ergonomics ---------- */
+@media (pointer: coarse) {
+  .brand {
+    min-height: 40px;
+  }
+
+  .btn {
+    min-height: 42px;
+  }
+
+  .btn-sm {
+    min-height: 40px;
+    padding-block: 8px;
+  }
+
+  .idea-tab {
+    min-height: 40px;
+    padding-block: 9px;
+  }
+
+  .chrome-copy {
+    position: relative;
+    min-height: 34px;
+    padding-block: 7px;
+  }
+
+  .chrome-copy::after {
+    content: "";
+    position: absolute;
+    inset: -5px -2px;
+  }
+
+  .pack-remove {
+    width: 36px;
+    height: 36px;
+    margin: -5px -4px;
+  }
+
+  .pack-add input,
+  .pack-add button {
+    height: 42px;
+  }
+
+  .worklog-replay {
+    min-height: 36px;
+    padding-block: 9px;
+  }
+
+  .chip-btn {
+    min-height: 40px;
+    padding-block: 9px;
+  }
+
+  .pub-urlline input {
+    padding-block: 6px;
+    margin-block: -6px;
+  }
+
+  .pub-copy {
+    height: 40px;
+  }
+
+  .import-tabs button {
+    min-height: 40px;
+    padding-block: 10px;
+  }
+
+  .import-link {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: 40px;
+    padding-block: 4px;
+  }
+
+  .text-link,
+  .inline-link {
+    padding-block: 8px;
+  }
+
+  .folder-tabs button {
+    min-height: 42px;
+  }
+
+  .footer-cols > div {
+    gap: 2px;
+  }
+
+  .footer-cols a {
+    padding-block: 8px;
+  }
+}
+
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -4462,7 +4754,10 @@ details[open] .faq-plus::after {
   .type-caret,
   .press-steps li.is-active .step-dot,
   .worklog-steps li.is-active .wl-dot,
-  .build-orbit {
+  .build-orbit,
+  .cta-spark,
+  .cta-orb-a,
+  .cta-orb-b {
     animation: none !important;
   }
 }

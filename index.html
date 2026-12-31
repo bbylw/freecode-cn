@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#09080c" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="application-name" content="freecode" />
     <title>freecode · 一句话，直接跑起来</title>
     <meta
       name="description"
@@ -17,14 +19,104 @@
       content="免费 AI 编程智能体，浏览器与桌面版都能用。说想做的应用，它来写代码、跑预览、改细节，再发布上线。"
     />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
     <meta property="og:url" content="https://freecode.ndjp.net/" />
     <meta property="og:image" content="https://freecode.ndjp.net/og-cover.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="freecode · 一句话，直接跑起来" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="freecode · 一句话，直接跑起来" />
+    <meta
+      name="twitter:description"
+      content="免费 AI 编程智能体，浏览器与桌面版都能用。说想做的应用，它来写代码、跑预览、改细节，再发布上线。"
+    />
+    <meta name="twitter:image" content="https://freecode.ndjp.net/og-cover.png" />
     <link rel="icon" type="image/svg+xml" href="/brand/icon.svg" />
     <link rel="preload" href="/fonts/freecode-display-cn.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://freecode.ndjp.net/#website",
+            "name": "freecode",
+            "url": "https://freecode.ndjp.net/",
+            "inLanguage": "zh-CN",
+            "description": "免费 AI 编程智能体，浏览器与桌面版都能用：说想做的应用，它来写代码、跑预览、改细节，再发布上线。"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "freecode",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Web, macOS, Windows, Linux",
+            "url": "https://freecode.ndjp.net/",
+            "sameAs": "https://freecode.sh/",
+            "description": "免费使用的 AI 编程智能体：说想做的应用，它来写代码、装依赖、修报错、跑预览并发布上线，无需 API Key 或信用卡。",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "CNY"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "用 freecode 需要 API Key 或信用卡吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "不需要。登录 freecode 账户即可使用，不用购买模型点数，也不用填服务商的 API Key。如果你本身有 Claude Code、Codex 或 Antigravity 套餐，也可以在 Mac 版里接入，费用按对应套餐计算。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "每日额度用完了会怎样？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "每日额度从你当天第一次向每日模型提问起算，24 小时后重置。额度耗尽后需要等重置，或者到账户的“奖励”里看看有没有可用的使用重置。较长的任务会消耗更多余额。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "为什么界面上会出现赞助卡片？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "免费访问靠赞助分摊成本。赞助内容在界面里有清楚标注，和写代码的过程分开，不会被写进你的项目文件。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "做好的应用怎么发布？能绑自己的域名吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "项目完成后，打开面板里的「项目」并切到「站点」，发布后就能获得 .freecode.page 链接。如果站点面板里有“自定义域名”，填入你的域名并按提示添加 DNS 记录，检测通过后即可生效，原来的链接也继续可用。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "用手机也能做吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "可以。freecode 在浏览器里运行，手机上点右上角打开工作区面板，就能查看预览和站点。需要编辑电脑本地文件时，再换桌面版。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "freecode 可以打开电脑上的本地项目吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "可以。使用 freecode Desktop 打开本地文件夹，就能在编辑器旁边让编程智能体干活；桌面版也能继续云端项目，云端对话和本地对话共用同一份每日额度，权限由你决定。下载请前往 freecode.sh/download。"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
@@ -61,6 +153,7 @@
           </button>
         </div>
       </div>
+      <div class="scroll-progress" aria-hidden="true"><span id="page-progress"></span></div>
     </header>
 
     <div class="mobile-menu" id="mobile-menu" hidden>
@@ -77,6 +170,14 @@
         <a class="btn btn-grad btn-block" href="https://freecode.sh/" target="_blank" rel="noopener">免费开始构建</a>
       </div>
     </div>
+
+    <nav class="chapter-rail" aria-label="页面章节">
+      <a href="#capabilities" data-rail="capabilities"><span class="rail-label">能力</span><span class="rail-no">01</span><i aria-hidden="true"></i></a>
+      <a href="#flow" data-rail="flow"><span class="rail-label">流程</span><span class="rail-no">02</span><i aria-hidden="true"></i></a>
+      <a href="#quota" data-rail="quota"><span class="rail-label">额度</span><span class="rail-no">03</span><i aria-hidden="true"></i></a>
+      <a href="#desktop" data-rail="desktop"><span class="rail-label">桌面版</span><span class="rail-no">04</span><i aria-hidden="true"></i></a>
+      <a href="#faq" data-rail="faq"><span class="rail-label">问答</span><span class="rail-no">05</span><i aria-hidden="true"></i></a>
+    </nav>
 
     <main id="main" tabindex="-1">
       <!-- Hero -->
@@ -373,7 +474,7 @@
           </header>
 
           <div class="bento-grid">
-            <article class="bento-card bento-work">
+            <article class="bento-card bento-work" data-reveal>
               <div class="bento-top">
                 <span class="bento-index">01</span>
                 <span class="bento-tag">DESCRIBE</span>
@@ -419,7 +520,7 @@
               </div>
             </article>
 
-            <article class="bento-card bento-preview is-cream">
+            <article class="bento-card bento-preview is-cream" data-reveal>
               <div class="bento-top">
                 <span class="bento-index">02</span>
                 <span class="bento-tag">PREVIEW</span>
@@ -442,7 +543,7 @@
               </div>
             </article>
 
-            <article class="bento-card bento-publish is-coral">
+            <article class="bento-card bento-publish is-coral" data-reveal>
               <div class="bento-top">
                 <span class="bento-index">03</span>
                 <span class="bento-tag">PUBLISH</span>
@@ -468,7 +569,7 @@
               </div>
             </article>
 
-            <article class="bento-card bento-import is-lilac">
+            <article class="bento-card bento-import is-lilac" data-reveal>
               <div class="import-copy">
                 <div class="bento-top">
                   <span class="bento-index">04</span>
@@ -523,7 +624,7 @@
           </header>
 
           <ol class="flow-grid">
-            <li class="flow-card">
+            <li class="flow-card" data-reveal>
               <div class="flow-top">
                 <span class="flow-no">01</span>
                 <span class="flow-icon" aria-hidden="true">
@@ -534,7 +635,7 @@
               <p>在输入框里写下想做的事，越具体越好。也可以丢进一个 GitHub 项目，接着改。</p>
               <span class="flow-tag">Prompt</span>
             </li>
-            <li class="flow-card">
+            <li class="flow-card" data-reveal>
               <div class="flow-top">
                 <span class="flow-no">02</span>
                 <span class="flow-icon" aria-hidden="true">
@@ -545,7 +646,7 @@
               <p>写文件、装依赖、修报错。任务结束后，应用会自动启动，直接跑在预览里。</p>
               <span class="flow-tag">Build</span>
             </li>
-            <li class="flow-card">
+            <li class="flow-card" data-reveal>
               <div class="flow-top">
                 <span class="flow-no">03</span>
                 <span class="flow-icon" aria-hidden="true">
@@ -556,7 +657,7 @@
               <p>在预览里试着点一点。哪里不顺眼，就在同一段对话里说一句，刷新确认效果。</p>
               <span class="flow-tag">Preview</span>
             </li>
-            <li class="flow-card">
+            <li class="flow-card" data-reveal>
               <div class="flow-top">
                 <span class="flow-no">04</span>
                 <span class="flow-icon" aria-hidden="true">
@@ -583,7 +684,7 @@
           </header>
 
           <div class="quota-layout">
-            <div class="quota-card">
+            <div class="quota-card" data-reveal>
               <div class="quota-models" role="radiogroup" aria-label="切换模型查看额度说明">
                 <button type="button" role="radio" aria-checked="true" tabindex="0" data-model="deepseek">
                   <strong>DeepSeek</strong>
@@ -652,17 +753,17 @@
           </div>
 
           <div class="trust-grid">
-            <article class="trust-item">
+            <article class="trust-item" data-reveal>
               <span class="trust-no">A</span>
               <h3>赞助卡片是什么？</h3>
               <p>界面里偶尔出现的赞助内容，用来分摊免费访问的成本。它们都有清楚标识，和写代码的过程分开，绝不会写进你的项目文件。</p>
             </article>
-            <article class="trust-item">
+            <article class="trust-item" data-reveal>
               <span class="trust-no">B</span>
               <h3>额度见底怎么办？</h3>
               <p>可以等下一次重置，或到账户的“奖励”里查看有没有可用的使用重置。每日重置不会顺带刷新推广额度。</p>
             </article>
-            <article class="trust-item">
+            <article class="trust-item" data-reveal>
               <span class="trust-no">C</span>
               <h3>项目放在哪里？</h3>
               <p>云端项目托管在 freecode 的工作区里，随时可以重新打开；放在电脑上的文件夹，则交给桌面版打开和编辑。</p>
@@ -683,7 +784,7 @@
           </header>
 
           <div class="desktop-layout">
-            <div class="desktop-notes">
+            <div class="desktop-notes" data-reveal>
               <ul class="desktop-list">
                 <li>
                   <span class="desk-ico" aria-hidden="true">
@@ -710,7 +811,7 @@
               </div>
             </div>
 
-            <div class="app-window">
+            <div class="app-window" data-reveal>
               <div class="window-chrome">
                 <span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span>
                 <span class="window-app-title">freecode Desktop</span>
@@ -824,7 +925,7 @@
       <!-- CTA -->
       <section class="cta" aria-labelledby="cta-title">
         <div class="shell">
-          <div class="cta-card">
+          <div class="cta-card" data-reveal>
             <div class="cta-orb cta-orb-a" aria-hidden="true"></div>
             <div class="cta-orb cta-orb-b" aria-hidden="true"></div>
             <div class="cta-grid" aria-hidden="true"></div>

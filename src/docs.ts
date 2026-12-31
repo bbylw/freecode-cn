@@ -457,7 +457,7 @@ function syncSidebarInert(): void {
   }
 }
 
-function setDocsMenu(open: boolean, returnFocus = true): void {
+function setDocsMenu(open: boolean, returnFocus = true, focusSearch = false): void {
   if (!menuBtn || !backdrop) return;
   docsMenuOpen = open;
   document.body.classList.toggle('docs-menu-open', open);
@@ -474,12 +474,22 @@ function setDocsMenu(open: boolean, returnFocus = true): void {
   if (open) {
     window.setTimeout(() => {
       const active = navLinks.get(slugFromHash());
-      if (active) active.scrollIntoView({ block: 'center' });
-      closeBtn?.focus();
+      if (active && !focusSearch) active.scrollIntoView({ block: 'center' });
+      if (focusSearch && searchInput) {
+        searchInput.focus();
+        searchInput.select();
+      } else {
+        closeBtn?.focus();
+      }
     }, 60);
   } else if (returnFocus) {
     menuBtn.focus();
   }
+}
+
+function focusArticleSoon(): void {
+  if (!articleEl) return;
+  window.setTimeout(() => articleEl.focus({ preventScroll: true }), 80);
 }
 
 menuBtn?.addEventListener('click', () => setDocsMenu(true));
@@ -533,11 +543,31 @@ navEl?.addEventListener('click', (event) => {
   if (!(target instanceof HTMLElement)) return;
   if (!target.closest('a')) return;
   if (searchInput?.value.trim()) clearSearch(false);
-  if (docsMenuOpen) setDocsMenu(false, false);
+  if (docsMenuOpen) {
+    setDocsMenu(false, false);
+    focusArticleSoon();
+  }
 });
 
 /* ---------- search ---------- */
 let currentMatches: Doc[] = [];
+let resultLinks: HTMLAnchorElement[] = [];
+let resultIndex = -1;
+
+function setResultIndex(next: number, scroll = false): void {
+  if (!resultLinks.length) {
+    resultIndex = -1;
+    searchInput?.removeAttribute('aria-activedescendant');
+    return;
+  }
+  resultIndex = ((next % resultLinks.length) + resultLinks.length) % resultLinks.length;
+  resultLinks.forEach((link, index) => {
+    link.classList.toggle('is-active', index === resultIndex);
+  });
+  const active = resultLinks[resultIndex];
+  searchInput?.setAttribute('aria-activedescendant', active.id);
+  if (scroll) active.scrollIntoView({ block: 'nearest' });
+}
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -565,6 +595,9 @@ function runSearch(raw: string): void {
   if (!navEl || !resultsEl) return;
   const query = raw.trim().toLowerCase();
   resultsEl.replaceChildren();
+  resultLinks = [];
+  resultIndex = -1;
+  searchInput?.removeAttribute('aria-activedescendant');
 
   if (!query) {
     navEl.hidden = false;
@@ -593,10 +626,11 @@ function runSearch(raw: string): void {
   if (searchEmpty) searchEmpty.hidden = hits.length !== 0;
   if (searchCount) searchCount.textContent = hits.length ? `${hits.length} 篇匹配` : '没有匹配的章节';
 
-  hits.forEach(({ doc }) => {
+  hits.forEach(({ doc }, index) => {
     const body = searchBodies.get(doc.slug) ?? '';
     const link = document.createElement('a');
     link.className = 'docs-result';
+    link.id = `docs-result-${index}`;
     link.href = `#${doc.slug}`;
 
     const meta = document.createElement('span');
@@ -610,12 +644,19 @@ function runSearch(raw: string): void {
     snippet.innerHTML = highlightHtml(makeSnippet(body, query), query);
 
     link.append(meta, title, snippet);
+    link.addEventListener('mouseenter', () => setResultIndex(index));
     link.addEventListener('click', () => {
       clearSearch(false);
-      if (docsMenuOpen) setDocsMenu(false, false);
+      if (docsMenuOpen) {
+        setDocsMenu(false, false);
+        focusArticleSoon();
+      }
     });
     resultsEl.append(link);
+    resultLinks.push(link);
   });
+
+  if (resultLinks.length) setResultIndex(0);
 }
 
 function clearSearch(focus: boolean): void {
@@ -631,10 +672,17 @@ searchInput?.addEventListener('input', () => {
   if (searchInput) runSearch(searchInput.value);
 });
 searchInput?.addEventListener('keydown', (event) => {
-  if (event.key === 'Enter') {
-    if (currentMatches.length) {
+  if (event.key === 'ArrowDown' && resultLinks.length) {
+    event.preventDefault();
+    setResultIndex(resultIndex + 1, true);
+  } else if (event.key === 'ArrowUp' && resultLinks.length) {
+    event.preventDefault();
+    setResultIndex(resultIndex - 1, true);
+  } else if (event.key === 'Enter') {
+    const chosen = currentMatches[resultIndex] ?? currentMatches[0];
+    if (chosen) {
       event.preventDefault();
-      const slug = currentMatches[0].slug;
+      const slug = chosen.slug;
       clearSearch(false);
       window.location.hash = `#${slug}`;
       if (slugFromHash() === slug) showDoc(slug, true);
@@ -642,6 +690,7 @@ searchInput?.addEventListener('keydown', (event) => {
   } else if (event.key === 'Escape') {
     if (searchInput.value) {
       event.preventDefault();
+      event.stopPropagation();
       clearSearch(true);
     } else {
       searchInput.blur();
@@ -649,7 +698,23 @@ searchInput?.addEventListener('keydown', (event) => {
   }
 });
 
-/* ---------- keyboard shortcuts & global escape ---------- */
+/* ---------- keyboard shortcuts, drawer focus trap & global escape ---------- */
+function docsMenuFocusables(): HTMLElement[] {
+  const items: HTMLElement[] = [];
+  if (closeBtn) items.push(closeBtn);
+  if (sidebarEl) {
+    sidebarEl
+      .querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled])')
+      .forEach((el) => {
+        if (el === closeBtn) return;
+        if (el.closest('[hidden]')) return;
+        if (el.getClientRects().length === 0) return;
+        items.push(el);
+      });
+  }
+  return items;
+}
+
 document.addEventListener('keydown', (event) => {
   const target = event.target;
   const typing =
@@ -657,15 +722,41 @@ document.addEventListener('keydown', (event) => {
 
   if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
     event.preventDefault();
-    if (mobileQuery.matches && !docsMenuOpen) setDocsMenu(true);
-    searchInput?.focus();
-    searchInput?.select();
+    if (mobileQuery.matches) {
+      if (!docsMenuOpen) setDocsMenu(true, true, true);
+      window.setTimeout(() => {
+        searchInput?.focus();
+        searchInput?.select();
+      }, 90);
+    } else {
+      searchInput?.focus();
+      searchInput?.select();
+    }
     return;
   }
 
   if (event.key === 'Escape' && docsMenuOpen) {
     event.preventDefault();
     setDocsMenu(false);
+    return;
+  }
+
+  if (event.key === 'Tab' && docsMenuOpen) {
+    const items = docsMenuFocusables();
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const inside = active ? items.includes(active) : false;
+    if (event.shiftKey) {
+      if (!inside || active === first) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else if (!inside || active === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 });
 

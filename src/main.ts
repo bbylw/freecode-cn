@@ -369,6 +369,9 @@ const menuToggle = document.querySelector<HTMLButtonElement>('#menu-toggle');
 const mobileMenu = document.querySelector<HTMLElement>('#mobile-menu');
 const pageMain = document.querySelector<HTMLElement>('#main');
 const pageFooter = document.querySelector<HTMLElement>('.footer');
+const menuBrand = document.querySelector<HTMLElement>('.site-header .brand');
+const pageProgress = document.querySelector<HTMLElement>('#page-progress');
+const railLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.chapter-rail a[data-rail]'));
 
 let menuOpen = false;
 
@@ -380,7 +383,7 @@ function setMenu(open: boolean, returnFocus = true): void {
   menuToggle.setAttribute('aria-expanded', String(open));
   menuToggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
 
-  [pageMain, pageFooter].forEach((el) => {
+  [pageMain, pageFooter, menuBrand].forEach((el) => {
     if (!el) return;
     if (open) el.setAttribute('inert', '');
     else el.removeAttribute('inert');
@@ -401,8 +404,36 @@ mobileMenu?.querySelectorAll('a').forEach((link) => {
   link.addEventListener('click', () => setMenu(false, false));
 });
 
+function menuFocusables(): HTMLElement[] {
+  const links = mobileMenu
+    ? Array.from(mobileMenu.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')).filter(
+        (el) => el.getClientRects().length > 0,
+      )
+    : [];
+  return menuToggle ? [menuToggle, ...links] : links;
+}
+
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && menuOpen) setMenu(false);
+  if (event.key === 'Escape' && menuOpen) {
+    setMenu(false);
+    return;
+  }
+  if (event.key !== 'Tab' || !menuOpen) return;
+  const items = menuFocusables();
+  if (!items.length) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const inside = active ? items.includes(active) : false;
+  if (event.shiftKey) {
+    if (!inside || active === first) {
+      event.preventDefault();
+      last.focus();
+    }
+  } else if (!inside || active === last) {
+    event.preventDefault();
+    first.focus();
+  }
 });
 
 window.addEventListener('resize', () => {
@@ -415,7 +446,12 @@ let scrollTicking = false;
 
 function onScrollFrame(): void {
   scrollTicking = false;
-  if (header) header.classList.toggle('is-scrolled', window.scrollY > 8);
+  const scrolled = window.scrollY > 8;
+  if (header) header.classList.toggle('is-scrolled', scrolled);
+
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+  if (pageProgress) pageProgress.style.transform = `scaleX(${ratio.toFixed(4)})`;
 
   let active = '';
   for (const id of spySections) {
@@ -434,6 +470,13 @@ function onScrollFrame(): void {
     if (on) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   });
+
+  railLinks.forEach((link) => {
+    const on = link.dataset.rail === active;
+    link.classList.toggle('is-active', on);
+    if (on) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
 }
 
 function requestScrollFrame(): void {
@@ -445,6 +488,49 @@ function requestScrollFrame(): void {
 window.addEventListener('scroll', requestScrollFrame, { passive: true });
 window.addEventListener('resize', requestScrollFrame);
 onScrollFrame();
+
+/* ---------- scroll reveal (opacity + translate keyframes only) ---------- */
+function initReveal(): void {
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+  if (!items.length || reducedMotion || !('IntersectionObserver' in window)) return;
+
+  items.forEach((el) => {
+    const siblings = el.parentElement
+      ? Array.from(el.parentElement.children).filter((child) => child.hasAttribute('data-reveal'))
+      : [];
+    const index = Math.max(0, siblings.indexOf(el));
+    el.style.setProperty('--reveal-delay', `${Math.min(index, 5) * 80}ms`);
+  });
+
+  document.documentElement.classList.add('reveal-ready');
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-revealed');
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.06, rootMargin: '0px 0px -24px 0px' },
+  );
+  items.forEach((el) => observer.observe(el));
+}
+
+initReveal();
+
+/* ---------- pause the ticker when it is off screen ---------- */
+const tickerEl = document.querySelector<HTMLElement>('.ticker');
+if (tickerEl && 'IntersectionObserver' in window) {
+  const tickerObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        tickerEl.classList.toggle('is-paused', !entry.isIntersecting);
+      });
+    },
+    { threshold: 0 },
+  );
+  tickerObserver.observe(tickerEl);
+}
 
 /* ---------- live prompt: one sentence becomes a working app ---------- */
 type IdeaKey = 'packing' | 'vote' | 'water';
