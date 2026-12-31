@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f4f0e6" />
-    <title>freecode 使用文档 · 从第一个项目到发布上线</title>
+    <meta name="theme-color" content="#09080c" />
+    <title>freecode 使用文档 · 从第一句话到发布上线</title>
     <meta
       name="description"
       content="freecode 使用文档：从构建第一个项目、导入 GitHub、预览与发布，到桌面版、Git worktree、模型与每日额度，一站查完。"
@@ -18,14 +18,15 @@
     <meta property="og:image" content="https://freecode.ndjp.net/og-cover.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/brand/icon.svg" />
-    <link rel="preload" href="/fonts/freecode-serif-cn.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/freecode-display-cn.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/docs.css" />
   </head>
   <body class="docs-page">
     <a class="skip-link" href="#docs-article">跳到正文</a>
 
-    <header class="site-header" id="top">
+    <header class="site-header is-scrolled" id="top">
       <div class="nav-inner">
         <a class="brand" href="/" aria-label="freecode 首页">
           <img class="brand-mark" src="/brand/mark.svg" width="32" height="32" alt="" />
@@ -34,13 +35,13 @@
         <nav class="site-nav" aria-label="主导航">
           <a href="/#capabilities">能力</a>
           <a href="/#flow">流程</a>
-          <a href="/#models">模型与额度</a>
+          <a href="/#quota">额度</a>
           <a href="/#desktop">桌面版</a>
-          <a href="/docs/" aria-current="page">文档</a>
+          <a class="nav-docs" href="/docs/" aria-current="page">文档</a>
           <a href="/#faq">问答</a>
         </nav>
         <div class="nav-actions">
-          <a class="btn btn-ink btn-sm" href="https://freecode.sh/" target="_blank" rel="noopener">免费开始</a>
+          <a class="btn btn-grad btn-sm" href="https://freecode.sh/" target="_blank" rel="noopener">免费开始</a>
         </div>
       </div>
     </header>

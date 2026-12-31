@@ -70,6 +70,299 @@ function bindTablist(
   });
 }
 
+/* ---------- WebGL silk field (hero backdrop) ---------- */
+function initHeroCanvas(): void {
+  const canvas = document.querySelector<HTMLCanvasElement>('#hero-canvas');
+  const hero = canvas?.closest<HTMLElement>('.hero');
+  if (!canvas || !hero) return;
+
+  let gl: WebGLRenderingContext | null = null;
+  try {
+    gl = canvas.getContext('webgl', {
+      antialias: false,
+      alpha: false,
+      depth: false,
+      stencil: false,
+      powerPreference: 'high-performance',
+    });
+  } catch {
+    gl = null;
+  }
+  if (!gl) {
+    canvas.classList.add('is-hidden');
+    return;
+  }
+
+  const vertexSrc = `
+    attribute vec2 aPos;
+    void main() {
+      gl_Position = vec4(aPos, 0.0, 1.0);
+    }
+  `;
+  const fragmentSrc = `
+    precision highp float;
+    uniform vec2 uRes;
+    uniform float uTime;
+    uniform vec2 uMouse;
+
+    vec3 permute(vec3 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
+
+    float snoise(vec2 v) {
+      const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+      vec2 i = floor(v + dot(v, C.yy));
+      vec2 x0 = v - i + dot(i, C.xx);
+      vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+      vec4 x12 = x0.xyxy + C.xxzz;
+      x12.xy -= i1;
+      i = mod(i, 289.0);
+      vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+      vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
+      m = m * m;
+      m = m * m;
+      vec3 x = 2.0 * fract(p * C.www) - 1.0;
+      vec3 h = abs(x) - 0.5;
+      vec3 ox = floor(x + 0.5);
+      vec3 a0 = x - ox;
+      m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+      vec3 g;
+      g.x = a0.x * x0.x + h.x * x0.y;
+      g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+      return 130.0 * dot(m, g);
+    }
+
+    float fbm(vec2 p) {
+      float value = 0.0;
+      float amp = 0.5;
+      for (int i = 0; i < 5; i++) {
+        value += amp * snoise(p);
+        p = mat2(1.6, 1.2, -1.2, 1.6) * p;
+        amp *= 0.5;
+      }
+      return value;
+    }
+
+    void main() {
+      vec2 res = uRes;
+      float mn = min(res.x, res.y);
+      vec2 uv = gl_FragCoord.xy / res;
+      vec2 p = (gl_FragCoord.xy - 0.5 * res) / mn;
+      float t = uTime * 0.22;
+      float aspect = res.x / res.y;
+
+      vec2 q = vec2(
+        fbm(p * 1.25 + vec2(0.0, t * 0.35)),
+        fbm(p * 1.25 + vec2(5.2, 1.3 - t * 0.28))
+      );
+      vec2 r = vec2(
+        fbm(p * 1.55 + 2.2 * q + vec2(1.7, 9.2) + t * 0.2),
+        fbm(p * 1.55 + 2.2 * q + vec2(8.3, 2.8) - t * 0.18)
+      );
+      float f = fbm(p * 1.35 + 2.4 * r + vec2(-0.03 * t, 0.02 * t));
+
+      vec2 fp = vec2(p.x * 0.82 + p.y * 0.42, -p.x * 0.42 + p.y * 0.86);
+      float silk = fbm(fp * 1.1 + 2.8 * r + vec2(0.0, t * 0.15));
+
+      vec2 focus = vec2(0.68, 0.56) + vec2(uMouse.x * 0.04, -uMouse.y * 0.035);
+      vec2 d2 = (uv - focus) * vec2(aspect, 1.0);
+      float dist = length(d2);
+      float halo = smoothstep(0.82, 0.05, dist);
+
+      float flow = q.x + 0.35 * r.y + 0.15 * snoise(p * 0.7 + vec2(t * 0.2, 0.0));
+      float bands = sin((flow + fp.y * 0.6) * 5.2 + f * 2.2 + t * 0.9);
+      float ribbon = smoothstep(0.05, 0.95, bands * 0.5 + 0.5);
+      ribbon = pow(ribbon, 1.5);
+      float mist = smoothstep(0.85, 0.2, dist) * (0.55 + 0.45 * fbm(p * 2.0 + 3.0 * r));
+
+      vec3 ink = vec3(0.035, 0.031, 0.047);
+      vec3 coral = vec3(1.0, 0.39, 0.20);
+      vec3 rose = vec3(1.0, 0.25, 0.50);
+      vec3 violet = vec3(0.63, 0.38, 1.0);
+      vec3 gold = vec3(1.0, 0.78, 0.38);
+
+      float heat = smoothstep(-0.55, 0.75, q.x + r.y * 0.6 + 0.25 * snoise(p * 0.8 + 4.0));
+      vec3 grad = mix(coral, rose, heat);
+      grad = mix(grad, violet, smoothstep(0.1, 0.9, r.x * 0.5 + 0.5 + 0.18 * sin(fp.x * 2.0 + t)));
+      grad = mix(grad, gold, smoothstep(0.45, 0.95, q.y * 0.5 + 0.5 + 0.2 * sin(fp.y * 3.0 - t * 0.6)) * 0.34);
+
+      float glow = halo * (0.30 + 0.46 * mist);
+      glow += ribbon * halo * 0.52;
+      glow += pow(max(0.0, 0.55 - dist), 2.2) * 0.32;
+      glow += max(0.0, silk) * halo * 0.16;
+
+      float fold = smoothstep(-0.65, 0.1, f + r.x * 0.5);
+      glow *= mix(0.67, 1.12, fold);
+
+      vec3 col = ink;
+      col += grad * glow * 0.95;
+
+      vec2 bl = (uv - vec2(0.92, 0.25)) * vec2(aspect, 1.0);
+      col += violet * smoothstep(0.55, 0.0, length(bl)) * 0.24;
+      col += coral * smoothstep(0.45, 0.0, length((uv - vec2(0.48, 0.92)) * vec2(aspect, 1.0))) * 0.12;
+
+      float leftShade = smoothstep(0.0, 0.55, uv.x);
+      col *= mix(0.52, 1.0, leftShade);
+
+      float fadeBottom = smoothstep(0.0, 0.16, uv.y);
+      col = mix(ink, col, fadeBottom);
+
+      vec2 vg = uv - 0.5;
+      col *= 1.0 - dot(vg, vg) * 0.55;
+
+      float grain = fract(sin(dot(gl_FragCoord.xy + uTime * 17.0, vec2(12.9898, 78.233))) * 43758.5453);
+      col += (grain - 0.5) * 0.018;
+
+      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    }
+  `;
+
+  const compile = (type: number, source: string): WebGLShader | null => {
+    const shader = gl.createShader(type);
+    if (!shader) return null;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      gl.deleteShader(shader);
+      return null;
+    }
+    return shader;
+  };
+
+  const vs = compile(gl.VERTEX_SHADER, vertexSrc);
+  const fs = compile(gl.FRAGMENT_SHADER, fragmentSrc);
+  const program = gl.createProgram();
+  if (!vs || !fs || !program) {
+    canvas.classList.add('is-hidden');
+    return;
+  }
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    canvas.classList.add('is-hidden');
+    return;
+  }
+
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+
+  const aPos = gl.getAttribLocation(program, 'aPos');
+  const uRes = gl.getUniformLocation(program, 'uRes');
+  const uTime = gl.getUniformLocation(program, 'uTime');
+  const uMouse = gl.getUniformLocation(program, 'uMouse');
+
+  gl.useProgram(program);
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+  let width = 1;
+  let height = 1;
+  const resize = (): void => {
+    const w = hero.clientWidth;
+    const h = hero.clientHeight;
+    if (!w || !h) return;
+    let scale = Math.min(window.devicePixelRatio || 1, 1.6);
+    const maxPixels = w < 760 ? 700_000 : 1_500_000;
+    if (w * h * scale * scale > maxPixels) scale = Math.sqrt(maxPixels / (w * h));
+    width = Math.max(1, Math.round(w * scale));
+    height = Math.max(1, Math.round(h * scale));
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    gl.viewport(0, 0, width, height);
+  };
+  resize();
+
+  const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
+  resizeObserver?.observe(hero);
+  window.addEventListener('resize', resize, { passive: true });
+
+  const mouseTarget = { x: 0, y: 0 };
+  const mouse = { x: 0, y: 0 };
+  hero.addEventListener(
+    'pointermove',
+    (event) => {
+      if (event.pointerType === 'touch') return;
+      const rect = hero.getBoundingClientRect();
+      mouseTarget.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      mouseTarget.y = -(((event.clientY - rect.top) / rect.height) * 2 - 1);
+    },
+    { passive: true },
+  );
+  hero.addEventListener('pointerleave', () => {
+    mouseTarget.x = 0;
+    mouseTarget.y = 0;
+  });
+
+  const render = (elapsed: number): void => {
+    gl.useProgram(program);
+    gl.uniform2f(uRes, width, height);
+    gl.uniform1f(uTime, elapsed);
+    gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+
+  if (reducedMotion) {
+    resize();
+    render(0);
+    return;
+  }
+
+  let visible = true;
+  let docVisible = !document.hidden;
+  let raf = 0;
+  let last = 0;
+  const start = performance.now();
+
+  const frame = (now: number): void => {
+    raf = 0;
+    if (!visible || !docVisible) return;
+    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+    last = now;
+    mouse.x += (mouseTarget.x - mouse.x) * Math.min(1, dt * 2.4);
+    mouse.y += (mouseTarget.y - mouse.y) * Math.min(1, dt * 2.4);
+    render((now - start) / 1000);
+    raf = window.requestAnimationFrame(frame);
+  };
+
+  const kick = (): void => {
+    if (raf || !visible || !docVisible) return;
+    last = performance.now();
+    raf = window.requestAnimationFrame(frame);
+  };
+
+  if (typeof IntersectionObserver !== 'undefined') {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        visible = entries.some((entry) => entry.isIntersecting);
+        if (visible) kick();
+      },
+      { rootMargin: '80px 0px', threshold: 0 },
+    );
+    observer.observe(hero);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    docVisible = !document.hidden;
+    if (docVisible) kick();
+  });
+
+  canvas.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault();
+    window.cancelAnimationFrame(raf);
+    raf = 0;
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    resize();
+    kick();
+  });
+
+  kick();
+}
+
+initHeroCanvas();
+
 /* ---------- header, mobile menu, scrollspy ---------- */
 const header = document.querySelector<HTMLElement>('.site-header');
 const menuToggle = document.querySelector<HTMLButtonElement>('#menu-toggle');
@@ -153,7 +446,7 @@ window.addEventListener('scroll', requestScrollFrame, { passive: true });
 window.addEventListener('resize', requestScrollFrame);
 onScrollFrame();
 
-/* ---------- prompt press: one sentence becomes a working app ---------- */
+/* ---------- live prompt: one sentence becomes a working app ---------- */
 type IdeaKey = 'packing' | 'vote' | 'water';
 
 const IDEAS: Record<IdeaKey, { no: string; prompt: string; model: string; note: string; url: string }> = {
@@ -247,7 +540,7 @@ function buildIdea(key: IdeaKey): void {
     char += 1;
     typedText.textContent = idea.prompt.slice(0, char);
     if (char < idea.prompt.length) {
-      buildTimers.push(window.setTimeout(typeNext, 13 + Math.random() * 10));
+      buildTimers.push(window.setTimeout(typeNext, 11 + Math.random() * 9));
       return;
     }
     buildTimers.push(
@@ -487,7 +780,8 @@ function renderVote(): void {
     const isMine = myVote === key;
     button.classList.toggle('is-voted', isMine);
     button.setAttribute('aria-pressed', String(isMine));
-    button.setAttribute('aria-label', `${voteLabels[key]}，${count} 票`);
+    const label = voteLabels[key];
+    button.setAttribute('aria-label', `${label}，${count} 票`);
     const countEl = button.querySelector<HTMLElement>('.vote-count b');
     const barEl = button.querySelector<HTMLElement>('.vote-bar i');
     if (countEl) countEl.textContent = String(count);
@@ -692,7 +986,7 @@ function pubSlug(): string {
 
 function syncPubWidth(): void {
   if (!pubInput) return;
-  pubInput.style.width = `${Math.max(8, pubInput.value.length + 1)}ch`;
+  pubInput.style.width = `${Math.max(7, pubInput.value.length + 1)}ch`;
 }
 
 function resetPubFeedback(): void {
@@ -732,28 +1026,35 @@ pubCopy?.addEventListener('click', async () => {
 
 syncPubWidth();
 
-/* ---------- import tabs & folder tabs ---------- */
+/* ---------- import tabs & platform tabs ---------- */
 bindTablist(document.querySelector<HTMLElement>('.import-tabs'), () => undefined);
 bindTablist(document.querySelector<HTMLElement>('.folder-tabs'), () => undefined);
 
-/* ---------- allowance ticket: model radio group ---------- */
-const modelButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.ticket-models [role="radio"]'));
+/* ---------- allowance gauge: model radio group ---------- */
+const modelButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.quota-models [role="radio"]'));
 const allowancePct = document.querySelector<HTMLElement>('#allowance-pct');
-const allowanceBar = document.querySelector<HTMLElement>('#allowance-bar');
 const allowanceMeter = document.querySelector<HTMLElement>('#allowance-meter');
 const allowanceNote = document.querySelector<HTMLElement>('#allowance-note');
+const allowanceLabel = document.querySelector<HTMLElement>('#allowance-label');
+const allowanceReset = document.querySelector<HTMLElement>('.gauge-reset');
 
-const MODEL_PRESETS: Record<string, { pct: number; note: string }> = {
+const MODEL_PRESETS: Record<string, { pct: number; label: string; reset: string; note: string }> = {
   deepseek: {
     pct: 72,
+    label: '今日额度剩余',
+    reset: '24 小时后重置',
     note: '每日额度：标准模型共用这一份余额。首次向每日模型提问后开始计时，24 小时后重置。',
   },
   muse: {
     pct: 38,
+    label: '推广额度剩余',
+    reset: '独立计量与重置',
     note: '推广额度：Muse Ember 是新对话的默认模型，作为限时推广模型，它有独立的计量条与重置时间。',
   },
   more: {
     pct: 100,
+    label: '模型覆盖示意',
+    reset: '登录后即可使用',
     note: '更多模型：其他模型需要登录后使用，阵容持续更新；覆盖范围以工作区显示为准。',
   },
 };
@@ -761,22 +1062,31 @@ const MODEL_PRESETS: Record<string, { pct: number; note: string }> = {
 let currentPct = 72;
 let pctFrame = 0;
 
+function paintPct(value: number): void {
+  const rounded = Math.round(value);
+  if (allowancePct) allowancePct.textContent = String(rounded);
+  allowanceMeter?.style.setProperty('--pct', String(value));
+}
+
 function setPct(value: number, animate: boolean): void {
-  if (!allowancePct) return;
   window.cancelAnimationFrame(pctFrame);
   if (!animate || reducedMotion) {
     currentPct = value;
-    allowancePct.textContent = String(value);
+    paintPct(value);
     return;
   }
   const start = currentPct;
   const t0 = performance.now();
   const frame = (now: number): void => {
-    const progress = Math.min(1, (now - t0) / 460);
+    const progress = Math.min(1, (now - t0) / 520);
     const eased = 1 - Math.pow(1 - progress, 3);
-    allowancePct.textContent = String(Math.round(start + (value - start) * eased));
+    const valueNow = start + (value - start) * eased;
+    paintPct(valueNow);
     if (progress < 1) pctFrame = window.requestAnimationFrame(frame);
-    else currentPct = value;
+    else {
+      currentPct = value;
+      paintPct(value);
+    }
   };
   pctFrame = window.requestAnimationFrame(frame);
 }
@@ -790,8 +1100,12 @@ function selectModel(button: HTMLButtonElement, animate = true): void {
     item.tabIndex = selected ? 0 : -1;
   });
   setPct(preset.pct, animate);
-  if (allowanceBar) allowanceBar.style.width = `${preset.pct}%`;
-  if (allowanceMeter) allowanceMeter.setAttribute('aria-valuenow', String(preset.pct));
+  if (allowanceMeter) {
+    allowanceMeter.setAttribute('aria-valuenow', String(preset.pct));
+    allowanceMeter.setAttribute('aria-label', `${preset.label}，示意`);
+  }
+  if (allowanceLabel) allowanceLabel.textContent = preset.label;
+  if (allowanceReset) allowanceReset.textContent = preset.reset;
   if (allowanceNote) allowanceNote.textContent = preset.note;
 }
 
